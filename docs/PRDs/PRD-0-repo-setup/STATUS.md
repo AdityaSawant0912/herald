@@ -29,7 +29,7 @@ Last updated: 2026-12-01
 
 ## Decisions made during work
 
-- Release PRs opened by the Actions bot do not trigger CI, so required checks never report. Workaround: close and reopen the Version Packages PR. Better fix (later): a PAT or GitHub App token for `changesets/action`.
+- Release PRs opened by the Actions bot do not trigger CI, so required checks never report. Workaround: close and reopen the Version Packages PR. Fix: fine-grained PAT stored as repo secret `RELEASE_TOKEN` (repo `herald` only; Contents: read/write, Pull requests: read/write, Metadata: read). `release.yml` uses it for `changesets/action`, falling back to `GITHUB_TOKEN`. PAT expires: renew before expiry or release PRs lose CI again.
 - Vercel hosts docs; `apps/vercel.json` `ignoreCommand` deploys from `main` only.
 - npm shows a `0.0.0-stage` placeholder version from staged publishing; harmless.
 - Q5: single package, no workspace (default). Q6: npmjs.com, `@useherald/core` (user decision; GitHub Packages tried and reverted because its scope must equal the GitHub owner). Needs npm org `@useherald`. Auth: npm trusted publishing (OIDC), no token.
