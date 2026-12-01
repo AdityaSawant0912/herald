@@ -24,7 +24,7 @@ States: `not started` → `planned` (PLAN.md reviewed) → `in progress` → `do
 
 ## Open questions
 
-Q6 resolved (npmjs.com, `@useherald/core`; needs npm org `@useherald`; trusted publishing, no token). Q5 default applied (single package). Q1–Q4, Q7 unresolved. See `PLAN.md`. Defaults apply until answered.
+Q6 resolved (npmjs.com, `@useherald/core`; needs npm org `@useherald`; trusted publishing, no token). Q5 default applied (single package). Q1–Q4 unresolved; Q7 answered (Vercel). See `PLAN.md`. Defaults apply until answered.
 
 ## Log
 
@@ -34,3 +34,4 @@ Q6 resolved (npmjs.com, `@useherald/core`; needs npm org `@useherald`; trusted p
 - 2026-12-01: PRD 0 started. Root package, CI/release, docs site + landing built locally; all checks pass.
 - 2026-12-01: Publish target corrected: npmjs.com as `@useherald/core`. GitHub Packages change reverted.
 - 2026-12-01: Release auth switched to npm trusted publishing (OIDC). `release.yml` has `id-token: write`, no NPM_TOKEN.
+- 2026-12-01: Q7 answered: docs host = Vercel, deploy from `main` only (`apps/vercel.json` ignoreCommand). Duplicate `apps` Vercel project deleted.

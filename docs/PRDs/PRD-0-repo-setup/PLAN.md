@@ -65,6 +65,7 @@ package.json
 15. Docs site: copy `R:\optimus\apps` config shape (not `node_modules`, `dist`, demo components); set `title: 'Herald'`, GitHub link, `site` placeholder (Q7); sidebar groups Getting Started / Core Concepts / Channels / Stores / API Reference; stub pages; build the landing page (see Scope; use the `impeccable` / `designer` skills for design, Tailwind v4 like optimus); `.gitignore` `apps/dist`, `apps/.astro`. `cd apps && npm install && npm run build` passes.
 16. `ci.yml`: add `docs-build` job (Node 24, npm cache on `apps/package-lock.json`, `npm ci`, `npm run build`, `working-directory: apps`), same as optimus.
 16b. Docs deploy: `release.yml` (or a `docs.yml` triggered by the release) publishes `apps/dist` to the chosen host in the same release as the package. Needs Q7 answered; until then CI builds only and the first feature PRD is blocked on it.
+16b2. Vercel hosts the docs (Q7). `apps/vercel.json` `ignoreCommand` skips every branch except `main`: docs deploy only from main, never from feature branches. Project root directory must be `apps`. `.vercel` is gitignored.
 16c. `.github/pull_request_template.md` with checklist: changeset, tests, docs pages included.
 17. Open PR with a changeset; CI green; merge; confirm changesets bot opens "Version Packages" PR.
 
