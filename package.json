@@ -13,6 +13,14 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./memory": {
+      "types": "./dist/memory.d.ts",
+      "import": "./dist/memory.js"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "import": "./dist/testing.js"
     }
   },
   "files": [
@@ -46,5 +54,13 @@
   "bugs": {
     "url": "https://github.com/AdityaSawant0912/herald/issues"
   },
-  "homepage": "https://github.com/AdityaSawant0912/herald#readme"
+  "homepage": "https://github.com/AdityaSawant0912/herald#readme",
+  "peerDependencies": {
+    "vitest": ">=3"
+  },
+  "peerDependenciesMeta": {
+    "vitest": {
+      "optional": true
+    }
+  }
 }

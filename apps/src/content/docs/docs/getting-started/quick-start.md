@@ -4,14 +4,17 @@ description: Configure Herald with events, channels and a store.
 ---
 
 :::caution
-Herald is pre-release. Configuration and types are stable enough to build against, but `notify()`, `processPending()` and `inbox` throw `not_implemented` until the next releases.
+Herald is pre-release. `notify()` queues notifications durably, but nothing is delivered yet: `processPending()` and `inbox` throw `not_implemented` until the next releases.
 :::
 
 ```ts
 import { createHerald, defineEvent } from "@useherald/core";
+import { memoryStore } from "@useherald/core/memory";
+
+const store = memoryStore();  // or your own Store adapter
 
 const herald = createHerald({
-  store,                      // your Store adapter
+  store,
   channels: { slack, inapp }, // your Channel adapters
   events: {
     "lead.created": defineEvent<{ leadId: string; name: string }>()({
@@ -33,4 +36,4 @@ await herald.notify(
 
 The payload, channel names and template return types are all checked at compile time. The optional `subject` tags what the notification is about, so you can later [cancel](/docs/api/store/) or list everything for `lead:42`. A missing template throws when `createHerald` runs, not when a notification is sent.
 
-Next: [Events](/docs/concepts/events/), [Channels](/docs/concepts/channels/), [Stores](/docs/concepts/stores/).
+Next: [Sending a notification](/docs/concepts/notifying/), [Events](/docs/concepts/events/), [Channels](/docs/concepts/channels/), [Stores](/docs/concepts/stores/).

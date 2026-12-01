@@ -59,9 +59,9 @@ it("store must implement the full contract", () => {
 it("notify rejects unknown events and disallowed channels", async () => {
   const h = createHerald({ store: fakeStore, channels, events: { ok } });
   await expect(
-    (h.notify as (...a: unknown[]) => Promise<string>)("nope", {}, { to: [] }),
+    (h.notify as (...a: unknown[]) => Promise<string>)("nope", {}, { to: [{ id: "u" }] }),
   ).rejects.toMatchObject({ code: "unknown_event" });
   await expect(
-    (h.notify as (...a: unknown[]) => Promise<string>)("ok", { n: "x" }, { to: [], channels: ["email"] }),
+    (h.notify as (...a: unknown[]) => Promise<string>)("ok", { n: "x" }, { to: [{ id: "u" }], channels: ["email"] }),
   ).rejects.toMatchObject({ code: "channel_not_allowed" });
 });

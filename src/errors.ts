@@ -2,6 +2,7 @@ export type HeraldErrorCode =
   | "invalid_config"
   | "unknown_event"
   | "channel_not_allowed"
+  | "invalid_targets"
   | "missing_template"
   | "not_implemented";
 
