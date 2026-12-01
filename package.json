@@ -1,11 +1,13 @@
 {
-  "name": "useherald",
+  "name": "@adityasawant0912/useherald",
   "version": "0.0.0",
   "description": "Storage-agnostic notification handler for Node/TypeScript.",
   "type": "module",
   "sideEffects": false,
   "license": "MIT",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "packageManager": "pnpm@11.24.0",
   "exports": {
     ".": {
@@ -13,8 +15,13 @@
       "import": "./dist/index.js"
     }
   },
-  "files": ["dist"],
-  "publishConfig": { "access": "public" },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "public"
+  },
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
@@ -32,5 +39,9 @@
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.46.2",
     "vitest": "^3.2.4"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AdityaSawant0912/herald.git"
   }
 }

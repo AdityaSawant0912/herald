@@ -15,8 +15,15 @@ Herald applies recipient preferences, renders per-channel messages, sends throug
 - Retries, idempotency keys, per-channel failure isolation
 - Works on long-running servers and serverless
 
+Published to GitHub Packages. Add to `.npmrc`:
+
+```ini
+@adityasawant0912:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
 ```
-npm i useherald
+
+```
+npm i @adityasawant0912/useherald
 ```
 
 Docs: see `apps/` (Astro site). Planning: `docs/`.

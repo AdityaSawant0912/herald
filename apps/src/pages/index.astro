@@ -18,7 +18,7 @@ const features = [
   { t: 'Serverless-ready', d: 'No in-memory state. Schedule processPending() on an interval or from a cron or queue trigger.' },
   { t: 'Typed events', d: 'Event names and payload shapes are checked at compile time. A typo is a red squiggle, not an outage.' },
   { t: 'Preferences enforced', d: 'You keep the data. Herald checks it once, at queue time, so no call site can forget an opt-out.' },
-  { t: 'Zero-dep core', d: 'Adapters ship as separate entry points: useherald/slack, /email, /postgres. Import only what you run.' },
+  { t: 'Zero-dep core', d: 'Adapters ship as separate entry points: /slack, /email and /postgres subpaths. Import only what you run.' },
 ];
 ---
 
@@ -79,7 +79,7 @@ const features = [
                 class="group flex items-center gap-3 rounded-md border border-[var(--color-line)] bg-[var(--color-surface)] px-4 py-3 font-[var(--font-mono)] text-sm hover:border-[var(--color-accent)]"
                 aria-label="Copy install command"
               >
-                <span><span class="text-[var(--color-muted)]">$</span> npm i useherald</span>
+                <span><span class="text-[var(--color-muted)]">$</span> npm i @adityasawant0912/useherald</span>
                 <span id="copy-label" class="text-xs text-[var(--color-muted)] group-hover:text-[var(--color-accent)]">copy</span>
               </button>
             </div>
@@ -141,7 +141,7 @@ const features = [
         <span class="flex gap-5">
           <a href="/docs/" class="hover:text-[var(--color-ink)]">Docs</a>
           <a href="https://github.com/AdityaSawant0912/herald" class="hover:text-[var(--color-ink)]">GitHub</a>
-          <a href="https://www.npmjs.com/package/useherald" class="hover:text-[var(--color-ink)]">npm</a>
+          <a href="https://github.com/AdityaSawant0912/herald/pkgs/npm/useherald" class="hover:text-[var(--color-ink)]">Package</a>
         </span>
       </div>
     </footer>
@@ -151,7 +151,7 @@ const features = [
       const label = document.getElementById('copy-label');
       btn?.addEventListener('click', async () => {
         try {
-          await navigator.clipboard.writeText('npm i useherald');
+          await navigator.clipboard.writeText('npm i @adityasawant0912/useherald');
           if (label) label.textContent = 'copied';
         } catch {
           if (label) label.textContent = 'press ctrl+c';
