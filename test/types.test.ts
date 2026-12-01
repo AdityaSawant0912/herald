@@ -70,10 +70,7 @@ it("event may only allow registered channels", () => {
     }));
 });
 
-it("stubs throw not_implemented after cheap checks", async () => {
-  await expect(
-    herald.notify("lead.created", { leadId: "1", name: "A" }, { to: [{ id: "u" }] }),
-  ).rejects.toMatchObject({ code: "not_implemented" });
+it("processPending and inbox are still not implemented", async () => {
   await expect(herald.processPending()).rejects.toBeInstanceOf(HeraldError);
   await expect(herald.inbox.list({ recipientId: "u" })).rejects.toMatchObject({
     code: "not_implemented",

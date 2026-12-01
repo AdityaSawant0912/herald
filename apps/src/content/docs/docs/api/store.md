@@ -43,9 +43,9 @@ type DeliveryResult =
 
 **`enqueue`** saves the notification and one delivery per recipient and channel atomically. It is unique on the idempotency key: a repeat returns the existing id with `created: false`. `subject` is a plain nullable column and is not part of the key.
 
-**`claim`** leases due deliveries (`pending` or `retry` with a past `nextAttemptAt`) and rows whose lease expired. It must never hand the same row to two callers. See the [delivery model](/docs/concepts/delivery-model/).
+**`claim`** leases due deliveries (`pending` or `retry` with a `nextAttemptAt` that is `null` or in the past) and rows whose lease expired. It sets status `sending` and the lease, and **increments `attempts`**, so `attempts` is the number of the attempt being made. It must never hand the same row to two callers. See the [delivery model](/docs/concepts/delivery-model/).
 
-**`recordResult`** only applies to a row that is still `sending`. Otherwise it is a silent no-op, so a late worker result can never un-cancel a row.
+**`recordResult`** only applies to a row that is still `sending`. Otherwise it is a silent no-op, so a late worker result can never un-cancel a row. It never changes `attempts`; it records status, error and the next attempt time, and clears the lease.
 
 **`listDeliveries`** returns newest first, keyset-paginated on `(createdAt, id)`. Pass `nextCursor` back as `cursor`. Filters: `recipientId`, `event`, `channel`, `status`, `subject`, `since`, `until`, `limit`. Items include the notification's `event` and `subject`.
 
@@ -53,6 +53,6 @@ type DeliveryResult =
 
 **`cancel({ subject })`** sets every `pending` or `retry` delivery of notifications with that subject to `cancelled` and returns how many it changed. A `sending` delivery is already out the door and is left alone.
 
-**`purge`** deletes deliveries created before `olderThan` whose status is terminal (`sent`, `dead`, `skipped`, `cancelled`; narrow it with `statuses`), then notifications left with none. It never deletes `pending`, `retry` or `sending` rows and does not touch the inbox. It returns the number of deliveries deleted.
+**`purge`** deletes deliveries created before `olderThan` whose status is terminal (`sent`, `dead`, `skipped`, `cancelled`; narrow it with `statuses`), then notifications older than `olderThan` left with no deliveries. It never deletes `pending`, `retry` or `sending` rows and does not touch the inbox. It returns the number of deliveries deleted.
 
 **`inboxUnreadCount`** feeds a badge. **`inboxMarkAllRead`** marks every unread item read and returns the number of rows it updated.

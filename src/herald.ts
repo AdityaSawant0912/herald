@@ -1,5 +1,6 @@
 import type { Channel } from "./channel.js";
 import { HeraldError } from "./errors.js";
+import { notify as runNotify } from "./notify.js";
 import type { AllowedChannel, AnyEventDef, ChannelMap, Conform, PayloadOf } from "./events.js";
 import type { InboxPage, InboxQuery, Store } from "./store.js";
 import type {
@@ -103,8 +104,8 @@ function validate(config: HeraldConfig<ChannelMap, Record<string, AnyEventDef>>)
 
 /**
  * Validates config at startup (missing templates, unregistered channels are
- * errors here, not at send time). Behavior lands in later releases: `notify`,
- * `processPending` and `inbox` are typed but throw `not_implemented` for now.
+ * errors here, not at send time). `notify` queues durably; `processPending` and
+ * `inbox` are typed but throw `not_implemented` until later releases.
  */
 export function createHerald<
   const Ch extends ChannelMap,
@@ -117,17 +118,19 @@ export function createHerald<
   };
 
   return {
-    async notify(event, _payload, targets) {
-      const def = config.events[event] as AnyEventDef | undefined;
-      if (!def) throw new HeraldError("unknown_event", `unknown event "${event}"`);
-      for (const ch of targets.channels ?? []) {
-        if (!def.channels.includes(ch))
-          throw new HeraldError(
-            "channel_not_allowed",
-            `event "${event}" does not allow channel "${ch}"`,
-          );
-      }
-      return notImplemented("notify()");
+    notify(event, payload, targets) {
+      return runNotify(
+        {
+          store: config.store,
+          events: config.events as Record<string, AnyEventDef>,
+          resolvePreferences: config.resolvePreferences,
+          resolveAddress: config.resolveAddress,
+          logger: config.logger,
+        },
+        event,
+        payload,
+        targets as Targets,
+      );
     },
     async processPending() {
       return notImplemented("processPending()");
