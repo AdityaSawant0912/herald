@@ -28,6 +28,7 @@ Q6 resolved (`useherald` free). Q5 default applied (single package). Q1–Q4, Q7
 
 ## Log
 
+- 2026-12-01: New rule: docs ship in the same PR and release as the code. Recorded in PLAN, CLAUDE.md, PR template.
 - 2026-12-01: Problem statement doc finalized. `docs/PLAN.md`, `docs/STATUS.md`, PRD 0 plan written.
 - 2026-12-01: Decided docs site = Astro Starlight in `apps/` (optimus layout). Added to PRD 0 scope; content authored per PRD; finished in PRD 8.
 - 2026-12-01: PRD 0 started. Root package, CI/release, docs site + landing built locally; all checks pass.

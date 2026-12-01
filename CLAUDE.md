@@ -30,6 +30,6 @@ cd apps && npm ci && npm run build   # docs site (separate npm project)
 ## Conventions
 
 - Mark deliberate shortcuts with a `ponytail:` comment naming the ceiling and upgrade path.
-- Public API changes update pages under `apps/src/content/docs/docs/`.
+- **Docs ship with the code, same PR, same release.** Public API or behavior changes include their pages under `apps/src/content/docs/docs/` (guide, concepts, API reference). No docs follow-ups. `docs-build` must pass. A PRD is not done until its docs are written and deployed.
 - `docs/` = internal planning. `apps/` = public docs site (Astro Starlight).
-- Done = acceptance criteria met, CI green, changeset added.
+- Done = acceptance criteria met, CI green, changeset added, docs included.

@@ -17,6 +17,8 @@ Last updated: 2026-12-01
 - [x] 10. release.yml
 - [x] 11. CLAUDE.md
 - [x] 12. README stub
+- [ ] 16b. Docs deploy wired to the release (needs Q7)
+- [x] 16c. PR template with docs checkbox
 - [ ] 13. NPM_TOKEN secret + branch protection
 - [x] 14. pnpm pack dry run
 - [x] 15. Docs site skeleton in `apps/` builds

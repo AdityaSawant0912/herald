@@ -64,6 +64,8 @@ package.json
 14. Dry run: `pnpm pack`, inspect tarball (only `dist`, README, LICENSE, package.json).
 15. Docs site: copy `R:\optimus\apps` config shape (not `node_modules`, `dist`, demo components); set `title: 'Herald'`, GitHub link, `site` placeholder (Q7); sidebar groups Getting Started / Core Concepts / Channels / Stores / API Reference; stub pages; build the landing page (see Scope; use the `impeccable` / `designer` skills for design, Tailwind v4 like optimus); `.gitignore` `apps/dist`, `apps/.astro`. `cd apps && npm install && npm run build` passes.
 16. `ci.yml`: add `docs-build` job (Node 24, npm cache on `apps/package-lock.json`, `npm ci`, `npm run build`, `working-directory: apps`), same as optimus.
+16b. Docs deploy: `release.yml` (or a `docs.yml` triggered by the release) publishes `apps/dist` to the chosen host in the same release as the package. Needs Q7 answered; until then CI builds only and the first feature PRD is blocked on it.
+16c. `.github/pull_request_template.md` with checklist: changeset, tests, docs pages included.
 17. Open PR with a changeset; CI green; merge; confirm changesets bot opens "Version Packages" PR.
 
 ## Acceptance criteria
@@ -73,6 +75,8 @@ package.json
 - `cd apps && npm ci && npm run build` produces a site with `/` and `/docs/` pages.
 - Landing page reviewed in browser at mobile + desktop widths, light + dark; no console errors; Lighthouse accessibility ≥ 95.
 - `apps/` is not published (not in `files`) and ignored by changesets.
+- A release publishes the package and deploys the docs together (once Q7 is answered).
+- PR template exists with a docs checkbox.
 - Merging a PR with a changeset opens a "Version Packages" PR; merging that publishes `useherald` to npm (first publish may be a `0.0.1` placeholder).
 - `pnpm pack` tarball contains only intended files.
 - `docs/STATUS.md` shows PRD 0 `done`.

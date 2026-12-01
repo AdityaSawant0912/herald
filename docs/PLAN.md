@@ -53,9 +53,9 @@ Hosting/infra/dashboard UI, message queue/broker, storing users/recipients/prefe
 | Q4 | Inbound actions (Slack buttons, mark-read) in v1? | PRD 6 |
 | Q5 | Package layout: single package with subpath exports (doc wording: `useherald/slack`) vs vantage-style separate package per adapter | PRD 0 |
 | Q6 | Is `useherald` free on npm? | PRD 0 |
-| Q7 | Docs hosting + domain (optimus uses a personal-domain subdomain placeholder) | PRD 8 |
+| Q7 | Docs hosting + domain (optimus uses a personal-domain subdomain placeholder) | PRD 0 (deploy-on-release), needed before first feature release |
 
-Defaults if unanswered: Q1 at-least-once, Q2 later, Q3 TS functions, Q4 later, Q5 single package, Q6 check then rename, Q7 decide in PRD 8 (build only until then).
+Defaults if unanswered: Q1 at-least-once, Q2 later, Q3 TS functions, Q4 later, Q5 single package, Q6 check then rename, Q7 must be answered before the first feature release (PRD 1+), since docs deploy with each release.
 
 ## Repo conventions
 
@@ -64,7 +64,7 @@ Defaults if unanswered: Q1 at-least-once, Q2 later, Q3 TS functions, Q4 later, Q
 - Adapter contract tests: one shared suite every `Store` and `Channel` adapter must pass.
 - Core never imports infra clients (`pg`, Slack SDK, etc.).
 - Docs site: Astro + Starlight in `apps/` (same shape as `R:\optimus\apps`: standalone npm project, outside the root pnpm package, `src/content/docs/docs/**` so pages serve at `/docs/*`, custom, polished marketing landing page at `/`). Distinct from `docs/` (internal planning: PLAN, STATUS, PRDs).
-- Public docs ship with the code: a PRD that adds user-facing API also adds or updates its pages under `apps/src/content/docs/docs/`. API reference pages are part of that PRD's acceptance criteria.
+- **Docs ship with the code, never later.** Any PR that adds or changes user-facing behavior includes its docs (pages under `apps/src/content/docs/docs/`: guide, concepts, API reference as relevant) in the same PR. Docs deploy in the same release as the package. No "docs follow-up" PRs; a PR without its docs is not mergeable. Applies to every PRD from 1 on.
 
 ## PRD method
 
@@ -72,7 +72,7 @@ Defaults if unanswered: Q1 at-least-once, Q2 later, Q3 TS functions, Q4 later, Q
 - Each PRD builds on the one before; do not start PRD N+1 until PRD N is `done` in `docs/STATUS.md`.
 - PRD `PLAN.md`: goal, scope, out of scope, deliverables, tasks, acceptance criteria, depends-on.
 - PRD `STATUS.md`: state, task checklist, decisions made during work, blockers, log.
-- Done = acceptance criteria met, CI green, changeset added if a published package changed.
+- Done = acceptance criteria met, CI green, changeset added if a published package changed, **and docs for everything the PRD added are written, building, and deployed with the release**. Every PRD `PLAN.md` lists its docs pages as deliverables.
 
 ## PRD roadmap
 
@@ -86,6 +86,6 @@ Defaults if unanswered: Q1 at-least-once, Q2 later, Q3 TS functions, Q4 later, Q
 | 5 | in-app-channel | In-app channel + `inbox.list()` / `inbox.markRead()` |
 | 6 | slack-channel | Slack adapter, 429 handling |
 | 7 | email-channel | Transport-agnostic email adapter |
-| 8 | crm-integration-and-docs | SK CRM wired to Slack + email + in-app; docs site completed (guides, concepts), deploy, README; 1.0 release |
+| 8 | crm-integration-and-docs | SK CRM wired to Slack + email + in-app; real-app integration guide, docs polish pass, README; 1.0 release (docs already shipped per PRD) |
 
 Roadmap is a draft. Re-cut after PRD 1 if contracts shift scope.
