@@ -24,4 +24,10 @@ export const fakeStore: Store = {
   inboxAdd: nope,
   inboxList: nope,
   inboxMarkRead: nope,
+  inboxUnreadCount: nope,
+  inboxMarkAllRead: nope,
+  listDeliveries: nope,
+  retryDelivery: nope,
+  cancel: nope,
+  purge: nope,
 };

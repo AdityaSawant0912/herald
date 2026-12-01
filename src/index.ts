@@ -16,6 +16,9 @@ export type {
   InboxItem,
   InboxQuery,
   InboxPage,
+  DeliveryQuery,
+  DeliveryPage,
+  ListedDelivery,
 } from "./store.js";
 export type {
   Priority,
@@ -23,6 +26,7 @@ export type {
   RawTarget,
   Targets,
   DeliveryStatus,
+  TerminalStatus,
   DeliveryInfo,
   Hooks,
   Logger,

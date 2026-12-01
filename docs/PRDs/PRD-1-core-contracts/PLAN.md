@@ -111,6 +111,14 @@ interface Targets { to: (RecipientRef | RawTarget)[]; channels?: ChannelName[]; 
 - Single package `@useherald/core`; this PRD adds only the root entry. Subpath entries come with each adapter PRD.
 - Zero runtime dependencies. No `node:` imports in core (keeps edge/serverless runtimes open).
 
+## Amendment A (2026-12-01): CRM Store requirements
+
+Owner supplied the SK CRM's needs after release 0.1.0. Added to `Store` (all required, shipped as 0.2.0):
+`inboxUnreadCount`, `inboxMarkAllRead`, `listDeliveries` (keyset on createdAt+id, subject filter), `retryDelivery`, `cancel({ subject })`, `purge({ olderThan, statuses? })`.
+Also: nullable indexed `subject` on notifications (`Targets.subject`, not part of the idempotency key), a `cancelled` delivery status, `createdAt` on deliveries.
+Contract rules: `recordResult` is a no-op unless the row is still `sending`; `cancel` only touches `pending`/`retry`; `purge` only touches terminal rows and not the inbox; `retryDelivery` resets attempts to 0.
+Deferred until asked: `inboxDelete`, `getAttempts`, `countByStatus`.
+
 ## Deliverables
 
 ```

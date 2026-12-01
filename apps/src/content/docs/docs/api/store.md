@@ -5,13 +5,26 @@ description: The persistence interface.
 
 ```ts
 interface Store {
+  // enqueue and processing
   enqueue(n: NewNotification): Promise<{ id: string; created: boolean }>;
   claim(opts: { limit: number; now: Date; leaseMs: number }): Promise<ClaimedDelivery[]>;
   recordResult(deliveryId: string, result: DeliveryResult): Promise<void>;
+
+  // visibility and operations
+  listDeliveries(q: DeliveryQuery): Promise<DeliveryPage>;
+  retryDelivery(deliveryId: string): Promise<boolean>;
+  cancel(q: { subject: string }): Promise<number>;
+  purge(opts: { olderThan: Date; statuses?: readonly TerminalStatus[] }): Promise<number>;
   getNotification(id: string): Promise<{ notification: NotificationRecord; deliveries: DeliveryRecord[] } | null>;
+
+  // in-app inbox
   inboxAdd(item: Omit<InboxItem, "id" | "createdAt" | "readAt">): Promise<InboxItem>;
   inboxList(q: InboxQuery): Promise<InboxPage>;
   inboxMarkRead(recipientId: string, ids: readonly string[]): Promise<void>;
+  inboxUnreadCount(recipientId: string): Promise<number>;
+  inboxMarkAllRead(recipientId: string): Promise<number>;
+
+  // optional lifecycle
   migrate?(): Promise<void>;
   close?(): Promise<void>;
 }
@@ -22,6 +35,24 @@ type DeliveryResult =
   | { status: "dead"; error: string };
 ```
 
-`claim` must hand each due delivery to at most one caller, and rows whose lease expired become claimable again. See [Stores](/docs/concepts/stores/) and the [delivery model](/docs/concepts/delivery-model/).
+## Delivery status
 
-Delivery status values: `pending`, `sending`, `sent`, `retry`, `dead`, `skipped`.
+`pending`, `sending`, `sent`, `retry`, `dead`, `skipped` (no address resolved), `cancelled` (stopped by you). The last four are never left on their own, except that `retryDelivery` revives `dead`.
+
+## Method contracts
+
+**`enqueue`** saves the notification and one delivery per recipient and channel atomically. It is unique on the idempotency key: a repeat returns the existing id with `created: false`. `subject` is a plain nullable column and is not part of the key.
+
+**`claim`** leases due deliveries (`pending` or `retry` with a past `nextAttemptAt`) and rows whose lease expired. It must never hand the same row to two callers. See the [delivery model](/docs/concepts/delivery-model/).
+
+**`recordResult`** only applies to a row that is still `sending`. Otherwise it is a silent no-op, so a late worker result can never un-cancel a row.
+
+**`listDeliveries`** returns newest first, keyset-paginated on `(createdAt, id)`. Pass `nextCursor` back as `cursor`. Filters: `recipientId`, `event`, `channel`, `status`, `subject`, `since`, `until`, `limit`. Items include the notification's `event` and `subject`.
+
+**`retryDelivery`** re-queues a `dead` delivery as `pending`, due now, with attempts reset to 0 so it gets a fresh retry budget. It returns `false` if the delivery was not `dead`.
+
+**`cancel({ subject })`** sets every `pending` or `retry` delivery of notifications with that subject to `cancelled` and returns how many it changed. A `sending` delivery is already out the door and is left alone.
+
+**`purge`** deletes deliveries created before `olderThan` whose status is terminal (`sent`, `dead`, `skipped`, `cancelled`; narrow it with `statuses`), then notifications left with none. It never deletes `pending`, `retry` or `sending` rows and does not touch the inbox. It returns the number of deliveries deleted.
+
+**`inboxUnreadCount`** feeds a badge. **`inboxMarkAllRead`** marks every unread item read and returns the number of rows it updated.

@@ -41,6 +41,8 @@ Hosting/infra/dashboard UI, message queue/broker, storing users/recipients/prefe
 | Templates | Missing template for a targeted channel = startup error. |
 | Observability | Hooks `onSent` / `onFailed` / `onDead` + injectable logger. |
 | `notify()` return | Notification ID once queued. Channel failures never reach caller. |
+| Subject | Notifications carry an optional opaque `subject` (e.g. `lead:42`), a plain indexed column outside the idempotency key. Enables `cancel({ subject })` and subject-filtered `listDeliveries`. Herald stays CRM-agnostic. |
+| Store ops | `listDeliveries`, `retryDelivery`, `cancel`, `purge` and inbox count/mark-all are in the Store contract (CRM requirements). `inboxDelete`, `getAttempts`, `countByStatus` deferred until asked. |
 | Deferred | `sendAt`, multi-tenancy, event schema versioning. |
 
 ## Open questions (block the PRD noted)
