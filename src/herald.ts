@@ -51,13 +51,29 @@ export const defaultRetry: RetryPolicy = {
 
 const fn = (v: unknown): boolean => typeof v === "function";
 
+const STORE_METHODS = [
+  "enqueue",
+  "claim",
+  "recordResult",
+  "listDeliveries",
+  "retryDelivery",
+  "cancel",
+  "purge",
+  "getNotification",
+  "inboxAdd",
+  "inboxList",
+  "inboxMarkRead",
+  "inboxUnreadCount",
+  "inboxMarkAllRead",
+] as const;
+
 function validate(config: HeraldConfig<ChannelMap, Record<string, AnyEventDef>>): void {
   const bad = (msg: string): never => {
     throw new HeraldError("invalid_config", msg);
   };
 
   const { store, channels, events } = config;
-  for (const m of ["enqueue", "claim", "recordResult"] as const) {
+  for (const m of STORE_METHODS) {
     if (!fn((store as unknown as Record<string, unknown> | undefined)?.[m]))
       bad(`store.${m} is not a function`);
   }

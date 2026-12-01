@@ -27,10 +27,10 @@ const herald = createHerald({
 await herald.notify(
   "lead.created",
   { leadId: "42", name: "Ada" },
-  { to: [{ id: "user_1" }], channels: ["slack"] },
+  { to: [{ id: "user_1" }], channels: ["slack"], subject: "lead:42" },
 );
 ```
 
-The payload, channel names and template return types are all checked at compile time. A missing template throws when `createHerald` runs, not when a notification is sent.
+The payload, channel names and template return types are all checked at compile time. The optional `subject` tags what the notification is about, so you can later [cancel](/docs/api/store/) or list everything for `lead:42`. A missing template throws when `createHerald` runs, not when a notification is sent.
 
 Next: [Events](/docs/concepts/events/), [Channels](/docs/concepts/channels/), [Stores](/docs/concepts/stores/).

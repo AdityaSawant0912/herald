@@ -32,6 +32,8 @@ None. (Store requirements from the SK CRM still welcome; any new Store method is
 
 ## Log
 
+- 2026-12-01: Amendment A (CRM Store requirements): 6 methods + `subject` + `cancelled` status. Ships as 0.2.0 (breaking for 0.1.0 store implementers; none exist yet).
+
 - 2026-12-01: DONE. PR #7 merged, Version Packages #8 merged, `@useherald/core@0.1.0` published. Docs deployed from main. Release PR needed close/reopen again because `RELEASE_TOKEN` is not set yet.
 
 - 2026-12-01: PLAN.md drafted.

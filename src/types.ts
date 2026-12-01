@@ -19,9 +19,24 @@ export interface Targets<C extends string = string> {
   priority?: Priority;
   /** Herald generates one when omitted. */
   idempotencyKey?: string;
+  /**
+   * Opaque tag for what this notification is about, e.g. `"lead:42"`. Not part of
+   * the idempotency key. Lets you `cancel({ subject })` and filter `listDeliveries`.
+   */
+  subject?: string;
 }
 
-export type DeliveryStatus = "pending" | "sending" | "sent" | "retry" | "dead" | "skipped";
+export type DeliveryStatus =
+  | "pending"
+  | "sending"
+  | "sent"
+  | "retry"
+  | "dead"
+  | "skipped"
+  | "cancelled";
+
+/** Statuses a delivery never leaves on its own. Only these can be purged. */
+export type TerminalStatus = "sent" | "dead" | "skipped" | "cancelled";
 
 /** What hooks receive after each attempt outcome. */
 export interface DeliveryInfo {

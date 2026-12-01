@@ -1,4 +1,4 @@
-import type { DeliveryStatus, Priority } from "./types.js";
+import type { DeliveryStatus, Priority, TerminalStatus } from "./types.js";
 
 export interface NewDelivery {
   channel: string;
@@ -13,6 +13,8 @@ export interface NewNotification {
   payload: unknown;
   priority: Priority;
   idempotencyKey: string;
+  /** Plain nullable indexed column, e.g. `"lead:42"`. Never part of the idempotency key. */
+  subject: string | null;
   /** Final channels per recipient, after preferences. Retries never change them. */
   deliveries: readonly NewDelivery[];
 }
@@ -23,6 +25,7 @@ export interface NotificationRecord {
   payload: unknown;
   priority: Priority;
   idempotencyKey: string;
+  subject: string | null;
   createdAt: Date;
 }
 
@@ -37,6 +40,7 @@ export interface DeliveryRecord {
   nextAttemptAt: Date | null;
   leaseUntil: Date | null;
   lastError: string | null;
+  createdAt: Date;
 }
 
 /** A delivery leased to this worker, with the notification data needed to render it. */
@@ -48,6 +52,32 @@ export type DeliveryResult =
   | { status: "sent"; providerId?: string }
   | { status: "retry"; nextAttemptAt: Date; error: string }
   | { status: "dead"; error: string };
+
+export interface DeliveryQuery {
+  recipientId?: string;
+  event?: string;
+  channel?: string;
+  status?: DeliveryStatus;
+  subject?: string;
+  /** Inclusive lower bound on delivery `createdAt`. */
+  since?: Date;
+  /** Exclusive upper bound on delivery `createdAt`. */
+  until?: Date;
+  limit?: number;
+  /** Opaque. Pass the previous page's `nextCursor`. Keyset on (createdAt, id), newest first. */
+  cursor?: string;
+}
+
+/** A delivery with the notification fields an admin page needs. */
+export interface ListedDelivery extends DeliveryRecord {
+  event: string;
+  subject: string | null;
+}
+
+export interface DeliveryPage {
+  items: ListedDelivery[];
+  nextCursor: string | null;
+}
 
 export interface InboxItem {
   id: string;
@@ -92,8 +122,41 @@ export interface Store {
    */
   claim(opts: { limit: number; now: Date; leaseMs: number }): Promise<ClaimedDelivery[]>;
 
-  /** Record an attempt outcome: status, attempts, error; clears the lease. */
+  /**
+   * Record an attempt outcome: status, attempts, error; clears the lease.
+   * Must only apply to a row that is still `sending` (`WHERE status = 'sending'`);
+   * otherwise it is a silent no-op. This is what stops a late worker result from
+   * un-cancelling a row.
+   */
   recordResult(deliveryId: string, result: DeliveryResult): Promise<void>;
+
+  /**
+   * Admin and support visibility. Newest first, keyset-paginated on
+   * (createdAt, id), never by offset. Filters combine with AND.
+   */
+  listDeliveries(q: DeliveryQuery): Promise<DeliveryPage>;
+
+  /**
+   * Re-queue a `dead` delivery: status `pending`, attempts reset to 0 (fresh
+   * retry budget), due now. Returns false if the delivery was not `dead`.
+   */
+  retryDelivery(deliveryId: string): Promise<boolean>;
+
+  /**
+   * Cancel every `pending` or `retry` delivery of notifications with this
+   * subject. `sending` rows are already out the door and are left alone, as are
+   * terminal rows. Sets status `cancelled` (distinct from `skipped`).
+   * Returns the number of deliveries cancelled.
+   */
+  cancel(q: { subject: string }): Promise<number>;
+
+  /**
+   * Retention. Deletes deliveries created before `olderThan` whose status is
+   * terminal (default: all terminal statuses), then notifications left with no
+   * deliveries. Never deletes `pending`, `retry` or `sending` rows. Does not
+   * touch the inbox. Returns the number of deliveries deleted.
+   */
+  purge(opts: { olderThan: Date; statuses?: readonly TerminalStatus[] }): Promise<number>;
 
   getNotification(
     id: string,
@@ -102,6 +165,10 @@ export interface Store {
   inboxAdd(item: Omit<InboxItem, "id" | "createdAt" | "readAt">): Promise<InboxItem>;
   inboxList(q: InboxQuery): Promise<InboxPage>;
   inboxMarkRead(recipientId: string, ids: readonly string[]): Promise<void>;
+  /** Unread items for the bell badge. */
+  inboxUnreadCount(recipientId: string): Promise<number>;
+  /** Marks every unread item read. Returns the number of rows updated. */
+  inboxMarkAllRead(recipientId: string): Promise<number>;
 
   /** Create or upgrade Herald's tables. Optional: apps may manage schema themselves. */
   migrate?(): Promise<void>;

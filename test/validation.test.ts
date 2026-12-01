@@ -49,8 +49,11 @@ it("channel must implement send and classifyError", () => {
   expect(code(make({ channels: { slack: { name: "slack" } } }))).toBe("invalid_config");
 });
 
-it("store must implement the claim contract", () => {
+it("store must implement the full contract", () => {
   expect(code(make({ store: {} }))).toBe("invalid_config");
+  // a 0.1-era store missing the CRM methods is rejected up front
+  const { cancel: _cancel, ...old } = fakeStore;
+  expect(code(make({ store: old }))).toBe("invalid_config");
 });
 
 it("notify rejects unknown events and disallowed channels", async () => {

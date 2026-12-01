@@ -39,3 +39,4 @@ Q6 resolved (npmjs.com, `@useherald/core`; needs npm org `@useherald`; trusted p
 - 2026-12-01: PRD 1 PLAN.md drafted. `RELEASE_TOKEN` PAT workflow merged (PR #5); owner must create the secret.
 - 2026-12-01: Owner approved D1–D3; Q1 at-least-once, Q3 plain TS decided. PRD 1 implementation started.
 - 2026-12-01: PRD 1 done, 0.1.0 published. `RELEASE_TOKEN` secret still not set.
+- 2026-12-01: Store amendment (CRM needs) implemented as 0.2.0: listDeliveries, retryDelivery, cancel, purge, inbox count/mark-all, `subject`.
