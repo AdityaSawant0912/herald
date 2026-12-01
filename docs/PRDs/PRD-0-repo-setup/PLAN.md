@@ -88,4 +88,4 @@ package.json
 - Trusted publisher can only be configured on a package that already exists. Bootstrap: create org `@useherald`, publish `0.0.0` once by hand (`npm publish --access public`, 2FA), then configure the trusted publisher.
 - Trusted publisher fields: owner `AdityaSawant0912`, repo `herald`, workflow `release.yml`, no environment, **allowed actions must include `npm publish`** (configs created after 2026-09-03 default to `npm stage publish` only, and changesets runs `npm publish`).
 - Unverified: `changeset publish` under pnpm must hand off to the npm CLI so OIDC applies. Confirm on the first real release; fallback is a custom `publish` script calling `npm publish` directly.
-- Provenance is generated automatically with trusted publishing.
+- Provenance is generated automatically with trusted publishing, and **requires `repository.url` in package.json to match the GitHub repo** (publish fails with E422 otherwise).

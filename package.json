@@ -38,5 +38,13 @@
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.46.2",
     "vitest": "^3.2.4"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AdityaSawant0912/herald.git"
+  },
+  "bugs": {
+    "url": "https://github.com/AdityaSawant0912/herald/issues"
+  },
+  "homepage": "https://github.com/AdityaSawant0912/herald#readme"
 }
