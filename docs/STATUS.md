@@ -4,14 +4,14 @@ Last updated: 2026-12-01
 
 ## Current
 
-PRD 0 (repo-setup): **in progress**. Local scaffold + docs site done; waiting on push, npm bootstrap + trusted publisher, protection, PR.
+Next: PRD 1 (core-contracts). PRD 0 done: `@useherald/core@0.0.1` published.
 
 ## PRDs
 
 | PRD | Slug | State |
 |---|---|---|
-| 0 | repo-setup | in progress |
-| 1 | core-contracts | not started |
+| 0 | repo-setup | done |
+| 1 | core-contracts | not started (needs PLAN.md; Q3 templates) |
 | 2 | enqueue-and-memory-store | not started |
 | 3 | processing-engine | not started |
 | 4 | postgres-store | not started |
@@ -35,3 +35,4 @@ Q6 resolved (npmjs.com, `@useherald/core`; needs npm org `@useherald`; trusted p
 - 2026-12-01: Publish target corrected: npmjs.com as `@useherald/core`. GitHub Packages change reverted.
 - 2026-12-01: Release auth switched to npm trusted publishing (OIDC). `release.yml` has `id-token: write`, no NPM_TOKEN.
 - 2026-12-01: Q7 answered: docs host = Vercel, deploy from `main` only (`apps/vercel.json` ignoreCommand). Duplicate `apps` Vercel project deleted.
+- 2026-12-01: PRD 0 done. `@useherald/core@0.0.1` live on npm with provenance. Docs deploy from main via Vercel.
