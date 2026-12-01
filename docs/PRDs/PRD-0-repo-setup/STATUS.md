@@ -19,7 +19,7 @@ Last updated: 2026-12-01
 - [x] 12. README stub
 - [ ] 16b. Docs deploy wired to the release (needs Q7)
 - [x] 16c. PR template with docs checkbox
-- [ ] 13. Actions permissions setting + branch protection
+- [ ] 13. NPM_TOKEN secret + branch protection
 - [x] 14. pnpm pack dry run
 - [x] 15. Docs site skeleton in `apps/` builds
 - [x] 15b. Landing page built + reviewed (mobile/desktop, light/dark)
@@ -28,14 +28,14 @@ Last updated: 2026-12-01
 
 ## Decisions made during work
 
-- Q5: single package, no workspace (default). Q6: publish via GitHub Packages as `@adityasawant0912/useherald` (user decision). `useherald` unscoped name was free on npmjs but is not used.
+- Q5: single package, no workspace (default). Q6: `npm view useherald` returned 404, name is free.
 - Docs site uses vanilla Astro + Tailwind v4, no React (hero demo is a small inline script). Landing palette: paper/vermilion light, warm dark; Fraunces + Inter + JetBrains Mono.
 - Landing verified in Chrome: desktop dark renders, animation runs, no console errors; fixed mobile overflow (grid-cols-1). Light mode not visually checked.
 - `docs-build` job added to `ci.yml` (same shape as optimus).
 
 ## Blockers
 
-- Needs user OK: create GitHub repo + push (task 1 remote), Actions workflow permissions and branch protection (task 13), open PR (task 17).
+- Needs user OK: create GitHub repo + push (task 1 remote), add `NPM_TOKEN` secret and branch protection (task 13), open PR (task 17).
 
 ## Log
 
