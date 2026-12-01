@@ -1,0 +1,13 @@
+/* Herald brand accent for Starlight pages. Landing page uses global.css. */
+:root {
+  --sl-color-accent-low: #fbe3dc;
+  --sl-color-accent: #d63d22;
+  --sl-color-accent-high: #8a1f0e;
+  --sl-font: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --sl-font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+:root[data-theme='dark'] {
+  --sl-color-accent-low: #3a1610;
+  --sl-color-accent: #ff6a4d;
+  --sl-color-accent-high: #ffc2b5;
+}

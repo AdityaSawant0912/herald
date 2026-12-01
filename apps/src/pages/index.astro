@@ -1,0 +1,163 @@
+---
+import FanOut from '../components/FanOut.astro';
+import '../styles/global.css';
+
+const flow = [
+  { n: '01', t: 'Event', d: 'Your app calls notify() with an event, a payload and who to tell.' },
+  { n: '02', t: 'Preferences', d: 'Your resolver narrows the channels. Critical events skip it.' },
+  { n: '03', t: 'Queue', d: 'The final channels and an idempotency key are saved to your database.' },
+  { n: '04', t: 'Render + send', d: 'Templates run per channel. Adapters send, classify errors, honor rate limits.' },
+  { n: '05', t: 'Delivery log', d: 'Every attempt is recorded. Retries back off. Dead letters stay visible.' },
+];
+
+const features = [
+  { t: 'One API', d: 'notify(event, payload, targets) from anywhere. Slack, email and in-app behind one call.' },
+  { t: 'Channels fail alone', d: 'Slack down? Email and in-app still go out. Each delivery has its own status and retry clock.' },
+  { t: 'Never twice', d: 'Idempotency keys make retries and crashes safe. Kill the process mid-send and nothing doubles.' },
+  { t: 'Your database', d: 'Delivery state lives in your Postgres through a Store adapter. Herald owns no tables you cannot see.' },
+  { t: 'Serverless-ready', d: 'No in-memory state. Schedule processPending() on an interval or from a cron or queue trigger.' },
+  { t: 'Typed events', d: 'Event names and payload shapes are checked at compile time. A typo is a red squiggle, not an outage.' },
+  { t: 'Preferences enforced', d: 'You keep the data. Herald checks it once, at queue time, so no call site can forget an opt-out.' },
+  { t: 'Zero-dep core', d: 'Adapters ship as separate entry points: useherald/slack, /email, /postgres. Import only what you run.' },
+];
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Herald — Notifications you can trust, in your own database</title>
+    <meta
+      name="description"
+      content="A storage-agnostic notification library for Node and TypeScript. One call, many channels, retries and idempotency built in."
+    />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="min-h-screen bg-[var(--color-bg)] text-[var(--color-ink)] antialiased">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10 focus:rounded focus:bg-[var(--color-surface)] focus:px-3 focus:py-2">Skip to content</a>
+
+    <header class="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+      <a href="/" class="flex items-center gap-2 font-[var(--font-display)] text-xl font-bold tracking-tight">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 4h15l-3.5 4.5L19 13H4z" fill="var(--color-accent)"/></svg>
+        Herald
+      </a>
+      <nav class="flex items-center gap-5 text-sm text-[var(--color-muted)]" aria-label="Main">
+        <a href="/docs/" class="hover:text-[var(--color-ink)]">Docs</a>
+        <a href="/docs/getting-started/quick-start/" class="hidden hover:text-[var(--color-ink)] sm:inline">Quick start</a>
+        <a href="https://github.com/AdityaSawant0912/herald" class="rounded-md border border-[var(--color-line)] px-3 py-1.5 text-[var(--color-ink)] hover:border-[var(--color-accent)]">GitHub</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <!-- hero -->
+      <section class="mx-auto max-w-6xl px-6 pb-20 pt-12 sm:pt-20">
+        <div class="grid grid-cols-1 gap-12 lg:grid-cols-[1.05fr_1fr] lg:items-center">
+          <div>
+            <p class="mb-5 font-[var(--font-mono)] text-xs uppercase tracking-[0.18em] text-[var(--color-muted)]">
+              TypeScript · Node · serverless-ready
+            </p>
+            <h1 class="font-[var(--font-display)] text-5xl font-bold leading-[1.04] tracking-tight sm:text-6xl">
+              Say it once.<br />
+              <span class="text-[var(--color-accent)]">Herald</span> delivers it everywhere.
+            </h1>
+            <p class="mt-6 max-w-lg text-lg leading-relaxed text-[var(--color-muted)]">
+              A notification library that lives in your app and writes to your database.
+              One call fans out to Slack, email and in-app, with retries, idempotency and a
+              delivery log you can query.
+            </p>
+            <div class="mt-9 flex flex-wrap items-center gap-3">
+              <a href="/docs/getting-started/installation/" class="rounded-md bg-[var(--color-accent)] px-5 py-3 font-semibold text-white hover:brightness-110">Get started</a>
+              <button
+                id="copy"
+                type="button"
+                class="group flex items-center gap-3 rounded-md border border-[var(--color-line)] bg-[var(--color-surface)] px-4 py-3 font-[var(--font-mono)] text-sm hover:border-[var(--color-accent)]"
+                aria-label="Copy install command"
+              >
+                <span><span class="text-[var(--color-muted)]">$</span> npm i useherald</span>
+                <span id="copy-label" class="text-xs text-[var(--color-muted)] group-hover:text-[var(--color-accent)]">copy</span>
+              </button>
+            </div>
+          </div>
+          <FanOut />
+        </div>
+      </section>
+
+      <!-- how it works -->
+      <section class="border-y border-[var(--color-line)] bg-[var(--color-surface)]">
+        <div class="mx-auto max-w-6xl px-6 py-16">
+          <h2 class="font-[var(--font-display)] text-3xl font-bold tracking-tight">What happens to one event</h2>
+          <ol class="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
+            {
+              flow.map((s) => (
+                <li class="relative border-t-2 border-[var(--color-accent)] pt-4">
+                  <span class="font-[var(--font-mono)] text-xs text-[var(--color-muted)]">{s.n}</span>
+                  <h3 class="mt-1 font-semibold">{s.t}</h3>
+                  <p class="mt-2 text-sm leading-relaxed text-[var(--color-muted)]">{s.d}</p>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </section>
+
+      <!-- features -->
+      <section class="mx-auto max-w-6xl px-6 py-20">
+        <h2 class="font-[var(--font-display)] text-3xl font-bold tracking-tight">Built for the unglamorous parts</h2>
+        <p class="mt-3 max-w-xl text-[var(--color-muted)]">
+          Formatting, retries, opt-outs and failed deliveries are where notification code rots.
+          Herald owns those, so your features only say what happened.
+        </p>
+        <div class="mt-10 grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
+          {
+            features.map((f) => (
+              <div>
+                <h3 class="font-semibold">{f.t}</h3>
+                <p class="mt-2 text-sm leading-relaxed text-[var(--color-muted)]">{f.d}</p>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- cta -->
+      <section class="mx-auto max-w-6xl px-6 pb-24">
+        <div class="rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] px-8 py-12 text-center">
+          <h2 class="font-[var(--font-display)] text-3xl font-bold tracking-tight">Stop copy-pasting notification code.</h2>
+          <p class="mx-auto mt-3 max-w-md text-[var(--color-muted)]">Add a channel by writing one adapter. Swap storage by writing another. The core never changes.</p>
+          <a href="/docs/getting-started/quick-start/" class="mt-7 inline-block rounded-md bg-[var(--color-accent)] px-5 py-3 font-semibold text-white hover:brightness-110">Read the quick start</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-[var(--color-line)]">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-6 text-sm text-[var(--color-muted)]">
+        <span>Herald · MIT</span>
+        <span class="flex gap-5">
+          <a href="/docs/" class="hover:text-[var(--color-ink)]">Docs</a>
+          <a href="https://github.com/AdityaSawant0912/herald" class="hover:text-[var(--color-ink)]">GitHub</a>
+          <a href="https://www.npmjs.com/package/useherald" class="hover:text-[var(--color-ink)]">npm</a>
+        </span>
+      </div>
+    </footer>
+
+    <script>
+      const btn = document.getElementById('copy');
+      const label = document.getElementById('copy-label');
+      btn?.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText('npm i useherald');
+          if (label) label.textContent = 'copied';
+        } catch {
+          if (label) label.textContent = 'press ctrl+c';
+        }
+        setTimeout(() => label && (label.textContent = 'copy'), 1800);
+      });
+    </script>
+  </body>
+</html>

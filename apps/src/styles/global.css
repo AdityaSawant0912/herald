@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+/*
+  Design language: the herald's proclamation. Warm paper and ink, one vermilion
+  accent (the herald's banner), a serif display face for the voice, mono for
+  anything that is literally code or a status. Light and dark follow the OS.
+*/
+@theme {
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-line: var(--c-line);
+  --color-ink: var(--c-ink);
+  --color-muted: var(--c-muted);
+  --color-accent: var(--c-accent);
+  --color-ok: var(--c-ok);
+  --color-warn: var(--c-warn);
+  --color-bad: var(--c-bad);
+}
+
+:root {
+  --c-bg: #faf6ef;
+  --c-surface: #fffdf8;
+  --c-line: #e4dccd;
+  --c-ink: #1d1a16;
+  --c-muted: #6b6358;
+  --c-accent: #d63d22;
+  --c-ok: #1f7a4d;
+  --c-warn: #a86a00;
+  --c-bad: #b3261e;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --c-bg: #14110e;
+    --c-surface: #1c1814;
+    --c-line: #332c25;
+    --c-ink: #f1ebe0;
+    --c-muted: #a39a8c;
+    --c-accent: #ff6a4d;
+    --c-ok: #4cc38a;
+    --c-warn: #e8b04a;
+    --c-bad: #ff7b72;
+    color-scheme: dark;
+  }
+}
+
+html { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-body); }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 4px; }
+
+/* fan-out demo */
+.ch-row .dot { transition: background .25s, box-shadow .25s; }
+.ch-row[data-state="pending"] .dot { background: var(--color-line); }
+.ch-row[data-state="sent"] .dot { background: var(--color-ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-ok) 20%, transparent); }
+.ch-row[data-state="retry"] .dot { background: var(--color-warn); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-warn) 22%, transparent); }
+.ch-row[data-state="dead"] .dot { background: var(--color-bad); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-bad) 20%, transparent); }
+.ch-row[data-state="sent"] .label { color: var(--color-ok); }
+.ch-row[data-state="retry"] .label { color: var(--color-warn); }
+.ch-row[data-state="dead"] .label { color: var(--color-bad); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

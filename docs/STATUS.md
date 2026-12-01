@@ -1,0 +1,33 @@
+# Herald — Project Status
+
+Last updated: 2026-12-01
+
+## Current
+
+PRD 0 (repo-setup): **in progress**. Local scaffold + docs site done; waiting on GitHub remote, NPM_TOKEN, PR.
+
+## PRDs
+
+| PRD | Slug | State |
+|---|---|---|
+| 0 | repo-setup | in progress |
+| 1 | core-contracts | not started |
+| 2 | enqueue-and-memory-store | not started |
+| 3 | processing-engine | not started |
+| 4 | postgres-store | not started |
+| 5 | in-app-channel | not started |
+| 6 | slack-channel | not started |
+| 7 | email-channel | not started |
+| 8 | crm-integration-and-docs | not started |
+
+States: `not started` → `planned` (PLAN.md reviewed) → `in progress` → `done`.
+
+## Open questions
+
+Q6 resolved (`useherald` free). Q5 default applied (single package). Q1–Q4, Q7 unresolved. See `PLAN.md`. Defaults apply until answered.
+
+## Log
+
+- 2026-12-01: Problem statement doc finalized. `docs/PLAN.md`, `docs/STATUS.md`, PRD 0 plan written.
+- 2026-12-01: Decided docs site = Astro Starlight in `apps/` (optimus layout). Added to PRD 0 scope; content authored per PRD; finished in PRD 8.
+- 2026-12-01: PRD 0 started. Root package, CI/release, docs site + landing built locally; all checks pass.
