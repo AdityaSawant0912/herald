@@ -6,7 +6,7 @@
   "sideEffects": false,
   "license": "MIT",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "packageManager": "pnpm@11.24.0",
   "exports": {

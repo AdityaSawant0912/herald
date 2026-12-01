@@ -56,7 +56,7 @@ package.json
 6. `vitest.config.ts` and `eslint.config.js` (flat config, typescript-eslint).
 7. Placeholder export + smoke test.
 8. Changesets: `config.json` (`access: public`, `baseBranch: main`).
-9. `ci.yml`: checkout → pnpm setup → Node 24 + pnpm cache → `pnpm install --frozen-lockfile` → build → typecheck → lint → test. Test matrix Node 20 + 24.
+9. `ci.yml`: checkout → pnpm setup → Node 24 + pnpm cache → `pnpm install --frozen-lockfile` → build → typecheck → lint → test. Test matrix Node 22 + 24 (pnpm 11 needs Node >= 22.13; Node 20 is EOL).
 10. `release.yml`: on push to main → build → `changesets/action@v1` with `publish: pnpm release`. Auth: npm trusted publishing. Permissions `contents: write`, `pull-requests: write`, `id-token: write`. `setup-node` with `registry-url: https://registry.npmjs.org`, no dependency cache. Needs npm CLI >= 11.5.1 and Node >= 22.14 (Node 24 ok). No `NPM_TOKEN`.
 11. `CLAUDE.md`: PRD method, hard constraints (core zero deps, no infra clients in core), "read docs/PLAN.md and docs/STATUS.md first", how to add a changeset.
 12. `README.md` stub: what it is, "pre-release", link to docs.
