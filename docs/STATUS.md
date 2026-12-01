@@ -4,7 +4,7 @@ Last updated: 2026-12-01
 
 ## Current
 
-PRD 0 (repo-setup): **in progress**. Local scaffold + docs site done; waiting on GitHub remote, NPM_TOKEN, PR.
+PRD 0 (repo-setup): **in progress**. Local scaffold + docs site done; waiting on push, npm bootstrap + trusted publisher, protection, PR.
 
 ## PRDs
 
@@ -24,10 +24,14 @@ States: `not started` → `planned` (PLAN.md reviewed) → `in progress` → `do
 
 ## Open questions
 
-Q6 resolved (`useherald` free). Q5 default applied (single package). Q1–Q4, Q7 unresolved. See `PLAN.md`. Defaults apply until answered.
+Q6 resolved (npmjs.com, `@useherald/core`; needs npm org `@useherald`; trusted publishing, no token). Q5 default applied (single package). Q1–Q4 unresolved; Q7 answered (Vercel). See `PLAN.md`. Defaults apply until answered.
 
 ## Log
 
+- 2026-12-01: New rule: docs ship in the same PR and release as the code. Recorded in PLAN, CLAUDE.md, PR template.
 - 2026-12-01: Problem statement doc finalized. `docs/PLAN.md`, `docs/STATUS.md`, PRD 0 plan written.
 - 2026-12-01: Decided docs site = Astro Starlight in `apps/` (optimus layout). Added to PRD 0 scope; content authored per PRD; finished in PRD 8.
 - 2026-12-01: PRD 0 started. Root package, CI/release, docs site + landing built locally; all checks pass.
+- 2026-12-01: Publish target corrected: npmjs.com as `@useherald/core`. GitHub Packages change reverted.
+- 2026-12-01: Release auth switched to npm trusted publishing (OIDC). `release.yml` has `id-token: write`, no NPM_TOKEN.
+- 2026-12-01: Q7 answered: docs host = Vercel, deploy from `main` only (`apps/vercel.json` ignoreCommand). Duplicate `apps` Vercel project deleted.

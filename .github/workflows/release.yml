@@ -12,13 +12,15 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      id-token: write # npm trusted publishing (OIDC)
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
-          cache: pnpm
+          node-version: 24 # npm >= 11.5.1 needed for trusted publishing
+          registry-url: https://registry.npmjs.org
+          # no dependency cache in release builds
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - uses: changesets/action@v1
@@ -26,5 +28,3 @@ jobs:
           publish: pnpm release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

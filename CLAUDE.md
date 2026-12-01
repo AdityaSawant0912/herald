@@ -4,7 +4,7 @@ Instructions for Claude Code (and any agent) working in this repo.
 
 ## What this repo is
 
-Herald (`useherald`): storage-agnostic notification handler for Node/TypeScript. App calls `notify(event, payload, targets)`; Herald applies preferences, renders per channel, sends via channel adapters, retries, and records delivery state through a `Store` adapter.
+Herald (`@useherald/core`): storage-agnostic notification handler for Node/TypeScript. App calls `notify(event, payload, targets)`; Herald applies preferences, renders per channel, sends via channel adapters, retries, and records delivery state through a `Store` adapter.
 
 ## Before you start
 
@@ -13,7 +13,7 @@ Herald (`useherald`): storage-agnostic notification handler for Node/TypeScript.
 
 ## Hard constraints
 
-- Core has **zero runtime dependencies** and never imports infra clients (`pg`, Slack SDK, mail libs). Those live in adapter entry points (`useherald/postgres`, `/slack`, `/email`).
+- Core has **zero runtime dependencies** and never imports infra clients (`pg`, Slack SDK, mail libs). Those live in adapter entry points (`@useherald/core/postgres`, `/slack`, `/email`).
 - Herald never stores users, recipients, preferences, or addresses. The app provides `resolvePreferences` / `resolveAddress`.
 - No in-memory state relied on between calls (must work on serverless). Pending work is recoverable from the store.
 - Every `Store` and `Channel` adapter must pass the shared contract suite.
@@ -30,6 +30,6 @@ cd apps && npm ci && npm run build   # docs site (separate npm project)
 ## Conventions
 
 - Mark deliberate shortcuts with a `ponytail:` comment naming the ceiling and upgrade path.
-- Public API changes update pages under `apps/src/content/docs/docs/`.
+- **Docs ship with the code, same PR, same release.** Public API or behavior changes include their pages under `apps/src/content/docs/docs/` (guide, concepts, API reference). No docs follow-ups. `docs-build` must pass. A PRD is not done until its docs are written and deployed.
 - `docs/` = internal planning. `apps/` = public docs site (Astro Starlight).
-- Done = acceptance criteria met, CI green, changeset added.
+- Done = acceptance criteria met, CI green, changeset added, docs included.

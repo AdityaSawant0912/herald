@@ -6,3 +6,6 @@ coverage/
 .env
 .env.*
 !.env.example
+
+# Vercel local link
+.vercel

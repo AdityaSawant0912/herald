@@ -1,11 +1,13 @@
 {
-  "name": "useherald",
+  "name": "@useherald/core",
   "version": "0.0.0",
   "description": "Storage-agnostic notification handler for Node/TypeScript.",
   "type": "module",
   "sideEffects": false,
   "license": "MIT",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=22"
+  },
   "packageManager": "pnpm@11.24.0",
   "exports": {
     ".": {
@@ -13,8 +15,12 @@
       "import": "./dist/index.js"
     }
   },
-  "files": ["dist"],
-  "publishConfig": { "access": "public" },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
