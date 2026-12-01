@@ -47,15 +47,15 @@ Hosting/infra/dashboard UI, message queue/broker, storing users/recipients/prefe
 
 | # | Question | Blocks |
 |---|---|---|
-| Q1 | Delivery guarantee: at-least-once + idempotency (recommended) vs at-most-once | PRD 3 |
+| Q1 | **Decided 2026-12-01: at-least-once** (lease-based claim + per-delivery idempotency key passed to the provider). A crash after provider accept but before record can duplicate; documented honestly. | PRD 3 |
 | Q2 | Digests/batching in v1? | PRD 3 |
-| Q3 | Templates: plain TS functions vs template language | PRD 1 |
+| Q3 | **Decided 2026-12-01: plain TypeScript functions.** No template language. | PRD 1 |
 | Q4 | Inbound actions (Slack buttons, mark-read) in v1? | PRD 6 |
 | Q5 | Package layout: single package with subpath exports (doc wording: `@useherald/core/slack`) vs vantage-style separate package per adapter | PRD 0 |
 | Q6 | Resolved: publish to npmjs.com as `@useherald/core` (single package, subpath exports). Needs the npm org `@useherald` owned by us. Publishing via npm trusted publishing (OIDC), no token | PRD 0 |
 | Q7 | Docs hosting + domain (optimus uses a personal-domain subdomain placeholder) | PRD 0 (deploy-on-release), needed before first feature release |
 
-Defaults if unanswered: Q1 at-least-once, Q2 later, Q3 TS functions, Q4 later, Q5 single package, Q6 resolved, Q7 must be answered before the first feature release (PRD 1+), since docs deploy with each release.
+Defaults if unanswered: Q2 later, Q4 later, Q5 single package, Q6 resolved, Q7 must be answered before the first feature release (PRD 1+), since docs deploy with each release.
 
 ## Repo conventions
 

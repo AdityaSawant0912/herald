@@ -1,6 +1,6 @@
 # PRD 1 — Core Contracts
 
-Depends on: PRD 0 (done). Blocked by: Q3 (default applied: templates are plain TS functions).
+Depends on: PRD 0 (done). Decisions: Q1 at-least-once, Q3 plain TS template functions (both decided 2026-12-01). D1–D3 approved by owner 2026-12-01; Store review (question 6) pending owner input.
 
 ## Goal
 

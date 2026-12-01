@@ -4,14 +4,14 @@ Last updated: 2026-12-01
 
 ## Current
 
-Next: PRD 1 (core-contracts), plan drafted, awaiting owner review. PRD 0 done: `@useherald/core@0.0.1` published.
+Current: PRD 1 (core-contracts) in progress. PRD 0 done: `@useherald/core@0.0.1` published.
 
 ## PRDs
 
 | PRD | Slug | State |
 |---|---|---|
 | 0 | repo-setup | done |
-| 1 | core-contracts | planned (awaiting review of D1–D6) |
+| 1 | core-contracts | in progress |
 | 2 | enqueue-and-memory-store | not started |
 | 3 | processing-engine | not started |
 | 4 | postgres-store | not started |
@@ -24,7 +24,7 @@ States: `not started` → `planned` (PLAN.md reviewed) → `in progress` → `do
 
 ## Open questions
 
-Q6 resolved (npmjs.com, `@useherald/core`; needs npm org `@useherald`; trusted publishing, no token). Q5 default applied (single package). Q1–Q4 unresolved; Q7 answered (Vercel). See `PLAN.md`. Defaults apply until answered.
+Q6 resolved (npmjs.com, `@useherald/core`; needs npm org `@useherald`; trusted publishing, no token). Q5 default applied (single package). Q2, Q4 unresolved; Q1 at-least-once and Q3 plain TS decided; Q7 answered (Vercel). See `PLAN.md`. Defaults apply until answered.
 
 ## Log
 
@@ -37,3 +37,4 @@ Q6 resolved (npmjs.com, `@useherald/core`; needs npm org `@useherald`; trusted p
 - 2026-12-01: Q7 answered: docs host = Vercel, deploy from `main` only (`apps/vercel.json` ignoreCommand). Duplicate `apps` Vercel project deleted.
 - 2026-12-01: PRD 0 done. `@useherald/core@0.0.1` live on npm with provenance. Docs deploy from main via Vercel.
 - 2026-12-01: PRD 1 PLAN.md drafted. `RELEASE_TOKEN` PAT workflow merged (PR #5); owner must create the secret.
+- 2026-12-01: Owner approved D1–D3; Q1 at-least-once, Q3 plain TS decided. PRD 1 implementation started.
