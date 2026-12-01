@@ -4,7 +4,7 @@ Last updated: 2026-12-01
 
 ## Current
 
-Current: PRD 2 (enqueue-and-memory-store) in progress. PRD 1 done: `@useherald/core@0.1.0` published. PRD 0 done: `@useherald/core@0.0.1` published.
+Next: PRD 3 (processing-engine). PRD 2 done: `@useherald/core@0.3.0` published. PRD 1 done: `@useherald/core@0.1.0` published. PRD 0 done: `@useherald/core@0.0.1` published.
 
 ## PRDs
 
@@ -12,7 +12,7 @@ Current: PRD 2 (enqueue-and-memory-store) in progress. PRD 1 done: `@useherald/c
 |---|---|---|
 | 0 | repo-setup | done |
 | 1 | core-contracts | done |
-| 2 | enqueue-and-memory-store | in progress |
+| 2 | enqueue-and-memory-store | done |
 | 3 | processing-engine | not started |
 | 4 | postgres-store | not started |
 | 5 | in-app-channel | not started |
@@ -42,3 +42,4 @@ Q6 resolved (npmjs.com, `@useherald/core`; needs npm org `@useherald`; trusted p
 - 2026-12-01: Store amendment (CRM needs) implemented as 0.2.0: listDeliveries, retryDelivery, cancel, purge, inbox count/mark-all, `subject`.
 - 2026-12-01: `RELEASE_TOKEN` rotated and set. PRD 2 PLAN.md drafted.
 - 2026-12-01: PRD 2 design approved (defaults). Implementation started.
+- 2026-12-01: PRD 2 done, 0.3.0 published. `RELEASE_TOKEN` confirmed working.
