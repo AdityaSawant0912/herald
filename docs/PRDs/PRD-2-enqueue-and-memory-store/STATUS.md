@@ -1,6 +1,6 @@
 # PRD 2 — Status
 
-State: **in review** (implemented; PR open, then release)
+State: **done**
 Last updated: 2026-12-01
 
 ## Checklist
@@ -13,7 +13,7 @@ Last updated: 2026-12-01
 - [x] 6. Mutation sanity check on the suite
 - [x] 7. Package entries, exports, optional peer, build check
 - [x] 8. Docs pages
-- [ ] 9. Changeset, PR, CI green, release, docs deployed
+- [x] 9. Changeset, PR, CI green, release, docs deployed
 
 ## Decisions made during work
 
@@ -29,5 +29,7 @@ Last updated: 2026-12-01
 None.
 
 ## Log
+
+- 2026-12-01: DONE. PR #13 merged, Version Packages #14 merged, `@useherald/core@0.3.0` published with provenance. First release where the `RELEASE_TOKEN` PAT worked: the release PR was authored by the owner and CI ran on it automatically.
 
 - 2026-12-01: PLAN.md drafted.
