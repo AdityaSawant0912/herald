@@ -1,11 +1,11 @@
 # PRD 2 — Status
 
-State: **planned** (PLAN.md drafted, awaiting owner review of D1 to D4)
+State: **in progress** (D1 to D4 approved)
 Last updated: 2026-12-01
 
 ## Checklist
 
-- [ ] 1. Owner confirms D1 to D4
+- [x] 1. Owner confirms D1 to D4
 - [ ] 2. `invalid_targets` error code; correct attempts wording in docs
 - [ ] 3. `notify.ts` + tests
 - [ ] 4. `memory.ts`
@@ -17,11 +17,11 @@ Last updated: 2026-12-01
 
 ## Decisions made during work
 
-_none yet_
+- All six review questions approved with defaults 2026-12-01: contract suite at `/testing` with optional vitest peer; no resolver = address is recipient id; preference-suppressed channels create no rows; `claim` increments attempts; raw target outside effective channels is an error; resolver errors fail `notify()` closed.
 
 ## Blockers
 
-- Owner review of the six review questions in PLAN.md.
+None.
 
 ## Log
 
