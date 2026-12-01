@@ -4,14 +4,14 @@ Last updated: 2026-12-01
 
 ## Current
 
-Current: PRD 1 (core-contracts) in progress. PRD 0 done: `@useherald/core@0.0.1` published.
+Next: PRD 2 (enqueue-and-memory-store). PRD 1 done: `@useherald/core@0.1.0` published. PRD 0 done: `@useherald/core@0.0.1` published.
 
 ## PRDs
 
 | PRD | Slug | State |
 |---|---|---|
 | 0 | repo-setup | done |
-| 1 | core-contracts | in progress |
+| 1 | core-contracts | done |
 | 2 | enqueue-and-memory-store | not started |
 | 3 | processing-engine | not started |
 | 4 | postgres-store | not started |
@@ -38,3 +38,4 @@ Q6 resolved (npmjs.com, `@useherald/core`; needs npm org `@useherald`; trusted p
 - 2026-12-01: PRD 0 done. `@useherald/core@0.0.1` live on npm with provenance. Docs deploy from main via Vercel.
 - 2026-12-01: PRD 1 PLAN.md drafted. `RELEASE_TOKEN` PAT workflow merged (PR #5); owner must create the secret.
 - 2026-12-01: Owner approved D1–D3; Q1 at-least-once, Q3 plain TS decided. PRD 1 implementation started.
+- 2026-12-01: PRD 1 done, 0.1.0 published. `RELEASE_TOKEN` secret still not set.

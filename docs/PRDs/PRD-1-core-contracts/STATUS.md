@@ -1,6 +1,6 @@
 # PRD 1 — Status
 
-State: **in review** (implemented; PR open, then changeset release) (D1–D3, Q1, Q3 approved; Store details open to CRM input)
+State: **done** (D1–D3, Q1, Q3 approved; Store details open to CRM input)
 Last updated: 2026-12-01
 
 ## Checklist
@@ -13,7 +13,7 @@ Last updated: 2026-12-01
 - [x] 6. Validation tests
 - [x] 7. Docs pages (concepts + API + quick-start)
 - [x] 8. Type tests run via existing `pnpm typecheck` (tsc checks `@ts-expect-error`); no separate `*.test-d.ts` needed
-- [ ] 9. Changeset, PR, CI green, release, docs deployed
+- [x] 9. Changeset, PR, CI green, release, docs deployed
 
 ## Decisions made during work
 
@@ -28,8 +28,10 @@ Last updated: 2026-12-01
 
 ## Blockers
 
-- Owner's CRM Store requirements (non-blocking for types/Channel; may add Store methods).
+None. (Store requirements from the SK CRM still welcome; any new Store method is a pre-1.0 change in the PRD that needs it.)
 
 ## Log
+
+- 2026-12-01: DONE. PR #7 merged, Version Packages #8 merged, `@useherald/core@0.1.0` published. Docs deployed from main. Release PR needed close/reopen again because `RELEASE_TOKEN` is not set yet.
 
 - 2026-12-01: PLAN.md drafted.
