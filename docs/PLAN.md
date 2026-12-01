@@ -6,7 +6,7 @@ Source problem statement: Claude Doc "Herald — Problem Statement" (2026-12-01)
 
 ## What Herald is
 
-`useherald` — storage-agnostic notification handler for Node/TypeScript. App calls `notify(event, payload, targets)`. Herald applies recipient preferences, renders per-channel messages, sends through channel adapters, retries, and records delivery state in the app's own DB through a `Store` adapter.
+`@useherald/core` — storage-agnostic notification handler for Node/TypeScript. App calls `notify(event, payload, targets)`. Herald applies recipient preferences, renders per-channel messages, sends through channel adapters, retries, and records delivery state in the app's own DB through a `Store` adapter.
 
 Owns no database, runs no server, has no UI. First consumer: SK CRM.
 
@@ -51,11 +51,11 @@ Hosting/infra/dashboard UI, message queue/broker, storing users/recipients/prefe
 | Q2 | Digests/batching in v1? | PRD 3 |
 | Q3 | Templates: plain TS functions vs template language | PRD 1 |
 | Q4 | Inbound actions (Slack buttons, mark-read) in v1? | PRD 6 |
-| Q5 | Package layout: single package with subpath exports (doc wording: `useherald/slack`) vs vantage-style separate package per adapter | PRD 0 |
-| Q6 | Is `useherald` free on npm? | PRD 0 |
+| Q5 | Package layout: single package with subpath exports (doc wording: `@useherald/core/slack`) vs vantage-style separate package per adapter | PRD 0 |
+| Q6 | Resolved: publish to npmjs.com as `@useherald/core` (single package, subpath exports). Needs the npm org `@useherald` owned by us + an automation token | PRD 0 |
 | Q7 | Docs hosting + domain (optimus uses a personal-domain subdomain placeholder) | PRD 0 (deploy-on-release), needed before first feature release |
 
-Defaults if unanswered: Q1 at-least-once, Q2 later, Q3 TS functions, Q4 later, Q5 single package, Q6 check then rename, Q7 must be answered before the first feature release (PRD 1+), since docs deploy with each release.
+Defaults if unanswered: Q1 at-least-once, Q2 later, Q3 TS functions, Q4 later, Q5 single package, Q6 resolved, Q7 must be answered before the first feature release (PRD 1+), since docs deploy with each release.
 
 ## Repo conventions
 
@@ -82,7 +82,7 @@ Defaults if unanswered: Q1 at-least-once, Q2 later, Q3 TS functions, Q4 later, Q
 | 1 | core-contracts | Types and interfaces: `Channel`, `Store`, typed events, config, errors, `createHerald()` shell |
 | 2 | enqueue-and-memory-store | `notify()`: validate, resolve prefs + addresses, idempotency, persist. In-memory `Store` + `Store` contract-test suite |
 | 3 | processing-engine | `processPending()`, rendering, per-channel send, retry/backoff, error classification, rate limits, lifecycle hooks, inline send |
-| 4 | postgres-store | `useherald/postgres` adapter, migrations, `SKIP LOCKED` claiming, passes contract suite |
+| 4 | postgres-store | `@useherald/core/postgres` adapter, migrations, `SKIP LOCKED` claiming, passes contract suite |
 | 5 | in-app-channel | In-app channel + `inbox.list()` / `inbox.markRead()` |
 | 6 | slack-channel | Slack adapter, 429 handling |
 | 7 | email-channel | Transport-agnostic email adapter |

@@ -8,11 +8,11 @@ Empty but fully wired repo: build, typecheck, lint, test, CI, and automated npm 
 
 ## Scope
 
-- Package: `useherald`, ESM, built with tsup.
+- Package: `@useherald/core`, ESM, built with tsup.
 - Tooling: pnpm, TypeScript, tsup, vitest, eslint + typescript-eslint, changesets.
 - CI on PR + push to main. Release workflow on push to main.
 - Repo hygiene: LICENSE (MIT), README stub, `.gitignore`, `.npmrc`, `CLAUDE.md`.
-- Docs site skeleton: Astro + Starlight in `apps/`, modeled on `R:\optimus\apps` (standalone npm project, `@astrojs/starlight`, `/docs/*` subpath via `src/content/docs/docs/`, landing page at `/`). Docs content is stubs only, but the **landing page is real**: hero (tagline + `npm i useherald` copy button), the `notify()` snippet, channel/store pluggability, "how it works" flow (event → preferences → render → channels → delivery log), feature grid from the Goals list, links to docs and GitHub. Responsive, dark/light, accessible, no placeholder lorem.
+- Docs site skeleton: Astro + Starlight in `apps/`, modeled on `R:\optimus\apps` (standalone npm project, `@astrojs/starlight`, `/docs/*` subpath via `src/content/docs/docs/`, landing page at `/`). Docs content is stubs only, but the **landing page is real**: hero (tagline + `npm i @useherald/core` copy button), the `notify()` snippet, channel/store pluggability, "how it works" flow (event → preferences → render → channels → delivery log), feature grid from the Goals list, links to docs and GitHub. Responsive, dark/light, accessible, no placeholder lorem.
 - Placeholder `src/index.ts` + one smoke test, so every pipeline step runs for real.
 
 ## Out of scope
@@ -21,8 +21,8 @@ Any Herald logic. Docs content beyond stubs. Docs hosting/deploy (Q7, PRD 8). Po
 
 ## Decisions to confirm first (Q5, Q6)
 
-- **Q5 layout.** Default: single package, no workspace. Subpath exports (`useherald/postgres`, `/slack`, `/email`) added as tsup entries by later PRDs. Alternative: pnpm workspace with a package per adapter like vantage; more config, buys independent versioning. Switch only if answered.
-- **Q6 name.** `npm view useherald` must 404 (or be ours) before first publish. If taken: pick scoped name, update all docs.
+- **Q5 layout.** Default: single package, no workspace. Subpath exports (`@useherald/core/postgres`, `/slack`, `/email`) added as tsup entries by later PRDs. Alternative: pnpm workspace with a package per adapter like vantage; more config, buys independent versioning. Switch only if answered.
+- **Q6 resolved.** Published to npmjs.com as `@useherald/core` (single package; adapters are subpath exports). Requires the npm org/scope `@useherald` to exist and be ours, and an automation token as `NPM_TOKEN`.
 
 ## Deliverables
 
@@ -50,7 +50,7 @@ package.json
 
 1. `git init`, default branch `main`, create GitHub remote.
 2. Resolve Q5/Q6. Record result in `STATUS.md`.
-3. `package.json`: name `useherald`, `type: module`, `exports` (`.` with types + import), `files: ["dist"]`, `engines`, pinned `packageManager`, `sideEffects: false`, `publishConfig.access: public`, scripts `build`, `dev`, `test`, `typecheck`, `lint`, `changeset`, `release`.
+3. `package.json`: name `@useherald/core`, `type: module`, `exports` (`.` with types + import), `files: ["dist"]`, `engines`, pinned `packageManager`, `sideEffects: false`, `publishConfig.access: public`, scripts `build`, `dev`, `test`, `typecheck`, `lint`, `changeset`, `release`.
 4. `tsconfig.json`: strict, `noUncheckedIndexedAccess`, ESM resolution, `noEmit`.
 5. `tsup.config.ts`: entry `src/index.ts`, ESM, dts, sourcemap, clean.
 6. `vitest.config.ts` and `eslint.config.js` (flat config, typescript-eslint).
@@ -77,11 +77,11 @@ package.json
 - `apps/` is not published (not in `files`) and ignored by changesets.
 - A release publishes the package and deploys the docs together (once Q7 is answered).
 - PR template exists with a docs checkbox.
-- Merging a PR with a changeset opens a "Version Packages" PR; merging that publishes `useherald` to npm (first publish may be a `0.0.1` placeholder).
+- Merging a PR with a changeset opens a "Version Packages" PR; merging that publishes `@useherald/core` to npm (first publish may be a `0.0.1` placeholder).
 - `pnpm pack` tarball contains only intended files.
 - `docs/STATUS.md` shows PRD 0 `done`.
 
 ## Risks
 
-- npm name taken (Q6): rename ripples through docs. Check first.
-- First publish needs `NPM_TOKEN` with publish rights; 2FA mode must allow automation tokens.
+- npm org `@useherald` not created or not ours: first publish fails. Create it before task 17.
+- First publish needs `NPM_TOKEN` with publish rights; 2FA mode must allow automation tokens. Scoped public packages need `publishConfig.access: public` (set).

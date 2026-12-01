@@ -16,7 +16,7 @@ Herald applies recipient preferences, renders per-channel messages, sends throug
 - Works on long-running servers and serverless
 
 ```
-npm i useherald
+npm i @useherald/core
 ```
 
 Docs: see `apps/` (Astro site). Planning: `docs/`.

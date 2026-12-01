@@ -28,7 +28,7 @@ Last updated: 2026-12-01
 
 ## Decisions made during work
 
-- Q5: single package, no workspace (default). Q6: `npm view useherald` returned 404, name is free.
+- Q5: single package, no workspace (default). Q6: npmjs.com, `@useherald/core` (user decision; GitHub Packages tried and reverted because its scope must equal the GitHub owner). Needs npm org `@useherald` + `NPM_TOKEN`.
 - Docs site uses vanilla Astro + Tailwind v4, no React (hero demo is a small inline script). Landing palette: paper/vermilion light, warm dark; Fraunces + Inter + JetBrains Mono.
 - Landing verified in Chrome: desktop dark renders, animation runs, no console errors; fixed mobile overflow (grid-cols-1). Light mode not visually checked.
 - `docs-build` job added to `ci.yml` (same shape as optimus).
