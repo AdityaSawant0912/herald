@@ -27,4 +27,6 @@ jobs:
         with:
           publish: pnpm release
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # PAT so the Version Packages PR triggers required CI (bot-token PRs do not).
+          # Falls back to GITHUB_TOKEN until RELEASE_TOKEN is set.
+          GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
