@@ -1,2 +1,34 @@
-// ponytail: placeholder so build/test/release run for real; replaced in PRD 1
-export const version = "0.0.0";
+export { createHerald, defaultRetry } from "./herald.js";
+export type { Herald, HeraldConfig } from "./herald.js";
+export { defineEvent } from "./events.js";
+export type { EventDef, ChannelMap, MessageOf, PayloadOf, AllowedChannel } from "./events.js";
+export { HeraldError } from "./errors.js";
+export type { HeraldErrorCode } from "./errors.js";
+export type { Channel, SendContext, SendResult, ErrorClass } from "./channel.js";
+export type {
+  Store,
+  NewNotification,
+  NewDelivery,
+  NotificationRecord,
+  DeliveryRecord,
+  ClaimedDelivery,
+  DeliveryResult,
+  InboxItem,
+  InboxQuery,
+  InboxPage,
+} from "./store.js";
+export type {
+  Priority,
+  RecipientRef,
+  RawTarget,
+  Targets,
+  DeliveryStatus,
+  DeliveryInfo,
+  Hooks,
+  Logger,
+  RetryPolicy,
+  ResolvePreferences,
+  ResolveAddress,
+  ProcessOptions,
+  ProcessSummary,
+} from "./types.js";

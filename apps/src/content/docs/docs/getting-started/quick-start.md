@@ -1,10 +1,36 @@
 ---
 title: Quick start
-description: Send your first notification.
+description: Configure Herald with events, channels and a store.
 ---
 
-_Coming with the first usable release._ The target shape:
+:::caution
+Herald is pre-release. Configuration and types are stable enough to build against, but `notify()`, `processPending()` and `inbox` throw `not_implemented` until the next releases.
+:::
 
 ```ts
-await herald.notify("lead.created", { leadId }, { to: [owner], channels: ["slack", "inapp"] });
+import { createHerald, defineEvent } from "@useherald/core";
+
+const herald = createHerald({
+  store,                      // your Store adapter
+  channels: { slack, inapp }, // your Channel adapters
+  events: {
+    "lead.created": defineEvent<{ leadId: string; name: string }>()({
+      channels: ["slack", "inapp"],
+      templates: {
+        slack: (p) => ({ text: `New lead: ${p.name}` }),
+        inapp: (p) => ({ title: "New lead", body: p.name }),
+      },
+    }),
+  },
+});
+
+await herald.notify(
+  "lead.created",
+  { leadId: "42", name: "Ada" },
+  { to: [{ id: "user_1" }], channels: ["slack"] },
+);
 ```
+
+The payload, channel names and template return types are all checked at compile time. A missing template throws when `createHerald` runs, not when a notification is sent.
+
+Next: [Events](/docs/concepts/events/), [Channels](/docs/concepts/channels/), [Stores](/docs/concepts/stores/).
