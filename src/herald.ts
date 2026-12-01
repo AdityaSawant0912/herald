@@ -1,0 +1,128 @@
+import type { Channel } from "./channel.js";
+import { HeraldError } from "./errors.js";
+import type { AllowedChannel, AnyEventDef, ChannelMap, Conform, PayloadOf } from "./events.js";
+import type { InboxPage, InboxQuery, Store } from "./store.js";
+import type {
+  Hooks,
+  Logger,
+  ProcessOptions,
+  ProcessSummary,
+  ResolveAddress,
+  ResolvePreferences,
+  RetryPolicy,
+  Targets,
+} from "./types.js";
+
+export interface HeraldConfig<Ch extends ChannelMap, Ev extends Record<string, AnyEventDef>> {
+  store: Store;
+  channels: Ch;
+  /** Each event must conform to the channel map: registered channels, matching message types. */
+  events: Ev & { [E in keyof Ev]: Conform<Ev[E], Ch> };
+  resolvePreferences?: ResolvePreferences;
+  resolveAddress?: ResolveAddress;
+  hooks?: Hooks;
+  logger?: Logger;
+  retry?: Partial<RetryPolicy>;
+  /** Clock override for tests. */
+  now?: () => Date;
+}
+
+export interface Herald<Ev extends Record<string, AnyEventDef>> {
+  /** Queue a notification. Resolves with its id; channel failures never reach the caller. */
+  notify<E extends keyof Ev & string>(
+    event: E,
+    payload: PayloadOf<Ev[E]>,
+    targets: Targets<AllowedChannel<Ev[E]>>,
+  ): Promise<string>;
+  /** Claim and deliver due work. The host schedules this (interval, cron, queue trigger). */
+  processPending(opts?: ProcessOptions): Promise<ProcessSummary>;
+  inbox: {
+    list(q: InboxQuery): Promise<InboxPage>;
+    markRead(recipientId: string, ids: readonly string[]): Promise<void>;
+  };
+}
+
+export const defaultRetry: RetryPolicy = {
+  maxAttempts: 5,
+  baseMs: 30_000,
+  maxMs: 3_600_000,
+  jitter: true,
+};
+
+const fn = (v: unknown): boolean => typeof v === "function";
+
+function validate(config: HeraldConfig<ChannelMap, Record<string, AnyEventDef>>): void {
+  const bad = (msg: string): never => {
+    throw new HeraldError("invalid_config", msg);
+  };
+
+  const { store, channels, events } = config;
+  for (const m of ["enqueue", "claim", "recordResult"] as const) {
+    if (!fn((store as unknown as Record<string, unknown> | undefined)?.[m]))
+      bad(`store.${m} is not a function`);
+  }
+
+  for (const [name, ch] of Object.entries(channels ?? {})) {
+    const c = ch as Channel | undefined;
+    if (!c || !fn(c.send) || !fn(c.classifyError))
+      bad(`channel "${name}" must implement send() and classifyError()`);
+  }
+
+  const names = Object.keys(events ?? {});
+  if (names.length === 0) bad("at least one event is required");
+
+  for (const [event, def] of Object.entries(events)) {
+    if (!def.channels?.length) bad(`event "${event}" must allow at least one channel`);
+    for (const ch of def.channels) {
+      if (!(ch in channels)) bad(`event "${event}" allows unregistered channel "${ch}"`);
+      if (!fn((def.templates as Record<string, unknown> | undefined)?.[ch]))
+        throw new HeraldError("missing_template", `event "${event}" has no template for channel "${ch}"`);
+    }
+    for (const ch of Object.keys(def.templates ?? {})) {
+      if (!def.channels.includes(ch))
+        bad(`event "${event}" has a template for "${ch}" which is not in its allowed channels`);
+    }
+  }
+}
+
+/**
+ * Validates config at startup (missing templates, unregistered channels are
+ * errors here, not at send time). Behavior lands in later releases: `notify`,
+ * `processPending` and `inbox` are typed but throw `not_implemented` for now.
+ */
+export function createHerald<
+  const Ch extends ChannelMap,
+  Ev extends Record<string, AnyEventDef>,
+>(config: HeraldConfig<Ch, Ev>): Herald<Ev> {
+  validate(config as unknown as HeraldConfig<ChannelMap, Record<string, AnyEventDef>>);
+
+  const notImplemented = (what: string): never => {
+    throw new HeraldError("not_implemented", `${what} is not implemented yet`);
+  };
+
+  return {
+    async notify(event, _payload, targets) {
+      const def = config.events[event] as AnyEventDef | undefined;
+      if (!def) throw new HeraldError("unknown_event", `unknown event "${event}"`);
+      for (const ch of targets.channels ?? []) {
+        if (!def.channels.includes(ch))
+          throw new HeraldError(
+            "channel_not_allowed",
+            `event "${event}" does not allow channel "${ch}"`,
+          );
+      }
+      return notImplemented("notify()");
+    },
+    async processPending() {
+      return notImplemented("processPending()");
+    },
+    inbox: {
+      async list() {
+        return notImplemented("inbox.list()");
+      },
+      async markRead() {
+        return notImplemented("inbox.markRead()");
+      },
+    },
+  };
+}

@@ -138,7 +138,7 @@ apps/src/content/docs/docs/getting-started/quick-start.md   (updated: shows conf
 5. Type tests: payload flows to templates; wrong payload fails; channel outside the allowed set fails; template return type must match the channel's message type; unknown event fails.
 6. Validation tests: missing template, template for a channel not in `channels`, `channels` entry not in the channel map, no events.
 7. Docs pages listed above. Concepts pages explain at-least-once and the lease honestly.
-8. Add `expectTypeOf` typecheck to CI (`vitest --typecheck` or `tsc` over `*.test-d.ts`).
+8. Type tests: `expectTypeOf` plus `@ts-expect-error` in normal `*.test.ts` files; `pnpm typecheck` (tsc) is what enforces the negative cases.
 9. Changeset (`minor`), PR, CI green, docs deployed on release.
 
 ## Acceptance criteria
