@@ -1,6 +1,6 @@
 # PRD 6 — Status
 
-State: **in progress**
+State: **done**
 Last updated: 2026-12-04
 
 ## Checklist
@@ -13,7 +13,7 @@ Last updated: 2026-12-04
 - [ ] 6. Live smoke test (`test/slack.live.test.ts` written; owner runs it)
 - [x] 7. Mutation check
 - [x] 8. Docs pages
-- [ ] 9. Changeset (added), PR, CI green, release, docs deployed
+- [x] 9. Changeset, PR, CI green, release, docs deployed
 
 ## Decisions made during work
 
@@ -28,9 +28,10 @@ Last updated: 2026-12-04
 
 ## Blockers
 
-- Release order: PRD 5 `0.6.0` (PR #22) must publish before this PRD's release.
+None. (Live smoke test still to be run by the owner once against a test workspace.)
 
 ## Log
 
+- 2026-12-04: Done. PR #23 merged; released in `0.6.0` with PRD 5; docs deployed by Vercel from `main`.
 - 2026-12-04: Implemented locally: 188 tests pass (50 skipped: real-Postgres and live Slack suites), typecheck, lint, build, docs-build green. Code review done; 4 code findings fixed, 192 tests pass.
 - 2026-12-04: PLAN.md drafted and approved (defaults). Implementation started.
