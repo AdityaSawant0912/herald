@@ -12,7 +12,7 @@ Every delivery fails on its own: one channel failing never blocks the others.
 | `send` throws, `classifyError` says `retryable: true` | `retry` after backoff, or after `retryAfterMs` if given |
 | `send` throws, `retryable: false` | `dead` immediately |
 | `classifyError` itself throws | treated as retryable (logged as a warning) |
-| `send` exceeds `sendTimeoutMs` | `retry`, without asking `classifyError`: the provider may or may not have it |
+| `send` exceeds `sendTimeoutMs` (even if the adapter ignores `ctx.signal`) | `retry`, without asking `classifyError`: the provider may or may not have it |
 | last attempt (`maxAttempts`) fails | `dead` |
 | the template throws | `dead` immediately: the same payload fails every time |
 | the stored event or channel is no longer configured | `dead` |
@@ -35,7 +35,7 @@ Defaults: `{ maxAttempts: 5, baseMs: 30_000, maxMs: 3_600_000, jitter: true }`. 
 
 ## Rate limits
 
-When a channel returns `retryAfterMs` (for example from a `429` with `Retry-After`), the delivery waits exactly that long. No jitter, no cap: the provider said when.
+When a channel returns `retryAfterMs` (for example from a `429` with `Retry-After`), the delivery waits exactly that long. No jitter, no cap: the provider said when. A value that isn't a finite number of 0 or more is ignored and normal backoff applies.
 
 A rate-limited attempt still counts toward `maxAttempts`. Each delivery honors its own `Retry-After`; Herald does not pause the whole channel.
 
@@ -47,7 +47,7 @@ A rate-limited attempt still counts toward `maxAttempts`. Each delivery honors i
 | will retry | `onFailed({ ...info, error, nextAttemptAt })` |
 | dead | `onDead({ ...info, error })` |
 
-Hooks run after the result is recorded. A hook that throws is logged and changes nothing.
+Hooks run after the result is recorded. A hook that throws is logged and changes nothing. Hooks are awaited, so keep them fast: a slow hook holds up its batch.
 
 ## Duplicates
 

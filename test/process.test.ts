@@ -234,6 +234,61 @@ describe("processPending", () => {
     expect((await deliveries(id))[0]!.lastError).toMatch(/^send timed out after 20ms/);
   });
 
+  it("enforces sendTimeoutMs even when the adapter ignores ctx.signal", async () => {
+    const { herald, notify, deliveries } = setup({
+      sendTimeoutMs: 20,
+      script: () => new Promise<void>(() => {}), // hangs forever
+    });
+    const id = await notify();
+    expect(await herald.processPending()).toMatchObject({ retried: 1 });
+    expect((await deliveries(id))[0]!.lastError).toMatch(/^send timed out after 20ms/);
+  });
+
+  it("Retry-After: 0 is not re-sent within the same call, even as time passes", async () => {
+    const box: { clock?: { now: () => Date; advance: (ms: number) => void } } = {};
+    const { herald, sent, notify, deliveries, clock } = setup({
+      script: () => {
+        throw new HttpError(429, 0);
+      },
+      hooks: { onFailed: () => box.clock!.advance(10) }, // time moves past nextAttemptAt mid-call
+    });
+    box.clock = clock;
+    const id = await notify();
+    const t0 = clock.now().getTime();
+    expect(await herald.processPending()).toEqual({ claimed: 1, sent: 0, retried: 1, dead: 0 });
+    expect(sent).toHaveLength(1);
+    expect((await deliveries(id))[0]!.nextAttemptAt!.getTime()).toBe(t0 + 1);
+  });
+
+  it("ignores a nonsense retryAfterMs and falls back to backoff", async () => {
+    const { herald, notify, deliveries, clock } = setup({
+      script: () => {
+        throw new HttpError(429, Number.NaN);
+      },
+    });
+    const id = await notify();
+    await herald.processPending();
+    expect((await deliveries(id))[0]!.nextAttemptAt!.getTime()).toBe(clock.now().getTime() + defaultRetry.baseMs);
+  });
+
+  it("a throwing hook plus a throwing logger still never throws", async () => {
+    const boom = () => {
+      throw new Error("logger bug");
+    };
+    const { store, notify, clock } = setup();
+    const { channel } = fakeChannel();
+    const h = createHerald({
+      store,
+      channels: { slack: channel },
+      events: { "lead.created": defineEvent<{ name: string }>()({ channels: ["slack"], templates: { slack: () => ({ text: "x" }) } }) },
+      hooks: { onSent: boom },
+      logger: { debug: () => {}, info: boom, warn: boom, error: boom },
+      now: clock.now,
+    });
+    await notify();
+    expect(await h.processPending()).toMatchObject({ sent: 1 });
+  });
+
   it("a throwing hook never changes delivery state or the summary", async () => {
     const { herald, notify, deliveries } = setup({
       hooks: {
@@ -347,6 +402,20 @@ describe("inline send", () => {
 });
 
 describe("config", () => {
+  it("rejects an invalid retry policy", () => {
+    const make = (retry: object) => () =>
+      createHerald({
+        store: memoryStore(),
+        channels: { slack: fakeChannel().channel },
+        events: { e: defineEvent<object>()({ channels: ["slack"], templates: { slack: () => ({ text: "" }) } }) },
+        retry,
+      });
+    expect(make({ maxAttempts: 0 })).toThrow(/maxAttempts/);
+    expect(make({ baseMs: Number.NaN })).toThrow(/baseMs/);
+    expect(make({ baseMs: 10, maxMs: 5 })).toThrow(/maxMs/);
+    expect(make({ maxAttempts: 3, baseMs: 0 })).not.toThrow();
+  });
+
   it("rejects leaseMs <= sendTimeoutMs", () => {
     expect(() => setup({ sendTimeoutMs: 30_000, leaseMs: 30_000 })).toThrow(HeraldError);
     expect(() => setup({ sendTimeoutMs: 30_000, leaseMs: 30_000 })).toThrow(/must exceed sendTimeoutMs/);

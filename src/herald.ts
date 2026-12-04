@@ -99,6 +99,11 @@ function validate(config: HeraldConfig<ChannelMap, Record<string, AnyEventDef>>)
   if (!(leaseMs > sendTimeoutMs))
     bad(`leaseMs (${leaseMs}) must exceed sendTimeoutMs (${sendTimeoutMs}), or a lease can expire mid-send`);
 
+  const r = { ...defaultRetry, ...config.retry };
+  if (!(Number.isInteger(r.maxAttempts) && r.maxAttempts >= 1)) bad("retry.maxAttempts must be an integer >= 1");
+  if (!(Number.isFinite(r.baseMs) && r.baseMs >= 0)) bad("retry.baseMs must be a finite number >= 0");
+  if (!(Number.isFinite(r.maxMs) && r.maxMs >= r.baseMs)) bad("retry.maxMs must be finite and >= retry.baseMs");
+
   const names = Object.keys(events ?? {});
   if (names.length === 0) bad("at least one event is required");
 
@@ -153,8 +158,13 @@ export function createHerald<
           resolvePreferences: config.resolvePreferences,
           resolveAddress: config.resolveAddress,
           logger: config.logger,
+          // Inline gets one send-timeout of budget: notify() should not block like a worker run.
           sendInline: (notificationId) =>
-            runProcess(engine, { notificationId, batchSize: Number.POSITIVE_INFINITY }),
+            runProcess(engine, {
+              notificationId,
+              batchSize: Number.POSITIVE_INFINITY,
+              budgetMs: engine.sendTimeoutMs,
+            }),
         },
         event,
         payload,

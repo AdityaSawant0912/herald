@@ -18,7 +18,9 @@ const summary = await herald.processPending({ batchSize: 50, budgetMs: 20_000, c
 4. **Record** the result (`sent`, `retry` or `dead`) and fire the matching hook.
 5. Repeat until `batchSize` deliveries were claimed, nothing is due, or `budgetMs` has passed.
 
-The budget is checked before each claim, never mid-send, so every claimed delivery is sent in the same call. A single send is cut off by `sendTimeoutMs` (default 15 s), which aborts `ctx.signal`.
+The budget is checked before each claim, never mid-send, so every claimed delivery is sent in the same call. A single send is cut off by `sendTimeoutMs` (default 15 s): Herald aborts `ctx.signal` and stops waiting, even if the adapter ignores the signal.
+
+Due work is judged against the moment the call started, so a delivery that fails during a call is never retried by that same call.
 
 `processPending()` never throws because a channel failed. Failures become retries or dead deliveries. See [Retries and errors](/docs/concepts/retries/).
 
@@ -53,7 +55,7 @@ Some hosts only run cron rarely (Vercel Hobby: once a day). Send at the moment y
 await herald.notify("lead.assigned", payload, { to: [{ id: ownerId }], inline: true });
 ```
 
-`inline: true` sends **only this notification's** deliveries before `notify()` resolves. It still never throws for channel failures: a failed send becomes a `retry` row. Keep a cron `processPending()` as the sweeper for those retries.
+`inline: true` sends **only this notification's** deliveries before `notify()` resolves. It gets a time budget of one `sendTimeoutMs`: deliveries it doesn't reach in that time stay queued for `processPending()`. It still never throws for channel failures: a failed send becomes a `retry` row. Keep a cron `processPending()` as the sweeper for those retries.
 
 Inline send makes `notify()` as slow as the provider. Use it where the request can wait.
 

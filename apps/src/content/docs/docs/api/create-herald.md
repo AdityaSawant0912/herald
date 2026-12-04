@@ -32,6 +32,7 @@ function createHerald<Ch, Ev>(config: HeraldConfig<Ch, Ev>): Herald<Ev>
 - an event allowing an unregistered channel, or a template for a channel it doesn't allow (`invalid_config`)
 - an allowed channel with no template (`missing_template`)
 - `leaseMs` not greater than `sendTimeoutMs` (`invalid_config`)
+- `retry.maxAttempts` below 1, or `retry.baseMs` / `retry.maxMs` not finite, negative, or `maxMs < baseMs` (`invalid_config`)
 
 ## Instance
 

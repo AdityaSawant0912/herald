@@ -65,12 +65,19 @@ async function attempt(
   }
 
   const signal = AbortSignal.timeout(deps.sendTimeoutMs);
+  // Enforce the timeout even if the adapter ignores `signal`: a hung send must not outlive its lease.
+  const timedOut = new Promise<never>((_, reject) =>
+    signal.addEventListener("abort", () => reject(signal.reason), { once: true }),
+  );
   try {
-    const res = await channel.send(message, row.address, {
-      idempotencyKey: `${n.idempotencyKey}:${row.id}`,
-      attempt: row.attempts,
-      signal,
-    });
+    const res = await Promise.race([
+      channel.send(message, row.address, {
+        idempotencyKey: `${n.idempotencyKey}:${row.id}`,
+        attempt: row.attempts,
+        signal,
+      }),
+      timedOut,
+    ]);
     return { result: { status: "sent", ...(res?.providerId !== undefined && { providerId: res.providerId }) } };
   } catch (error) {
     return { result: failure(deps, row, channel, error, signal.aborted), error };
@@ -135,7 +142,9 @@ function failure(
     try {
       const cls = channel.classifyError(err);
       retryable = cls.retryable;
-      retryAfterMs = cls.retryAfterMs;
+      // Ignore nonsense (NaN, negative, Infinity) and fall back to backoff.
+      if (Number.isFinite(cls.retryAfterMs) && (cls.retryAfterMs as number) >= 0)
+        retryAfterMs = cls.retryAfterMs;
     } catch (clsErr) {
       deps.logger?.warn("classifyError threw; treating the error as retryable", {
         channel: row.channel,
@@ -148,7 +157,8 @@ function failure(
 
   // ponytail: a 429 still counts as an attempt (claim already incremented it), so a long
   // rate-limit storm can dead-letter rows. Upgrade: a Store result that refunds the attempt.
-  const delay = retryAfterMs ?? backoffMs(row.attempts, deps.retry, deps.random);
+  // At least 1ms, so the row is due strictly after the claim snapshot of the current run.
+  const delay = Math.max(1, retryAfterMs ?? backoffMs(row.attempts, deps.retry, deps.random));
   return { status: "retry", nextAttemptAt: new Date(deps.now().getTime() + delay), error: text };
 }
 
@@ -156,7 +166,11 @@ async function runHook(deps: EngineDeps, name: keyof Hooks, call: () => unknown)
   try {
     await call();
   } catch (err) {
-    deps.logger?.error(`${name} hook threw; delivery state is unaffected`, { error: errorText(err) });
+    try {
+      deps.logger?.error(`${name} hook threw; delivery state is unaffected`, { error: errorText(err) });
+    } catch {
+      // A broken logger must not break delivery either.
+    }
   }
 }
 
@@ -172,21 +186,28 @@ export async function processPending(
 ): Promise<ProcessSummary> {
   const batchSize = opts.batchSize ?? PROCESS_DEFAULTS.batchSize;
   const concurrency = opts.concurrency ?? PROCESS_DEFAULTS.concurrency;
-  const deadline = deps.now().getTime() + (opts.budgetMs ?? PROCESS_DEFAULTS.budgetMs);
+  // Due-ness is judged against the call's start time, so a row this call just
+  // retried is never re-claimed by the same call (no tight loop on Retry-After: 0).
+  const startedAt = deps.now();
+  const deadline = startedAt.getTime() + (opts.budgetMs ?? PROCESS_DEFAULTS.budgetMs);
   const summary: ProcessSummary = { claimed: 0, sent: 0, retried: 0, dead: 0 };
 
   while (summary.claimed < batchSize && deps.now().getTime() < deadline) {
+    const elapsed = deps.now().getTime() - startedAt.getTime();
     const rows = await deps.store.claim({
       limit: Math.min(concurrency, batchSize - summary.claimed),
-      now: deps.now(),
-      leaseMs: deps.leaseMs,
+      now: startedAt,
+      leaseMs: deps.leaseMs + elapsed, // lease still ends leaseMs from *now*
       ...(opts.notificationId !== undefined && { notificationId: opts.notificationId }),
     });
     if (rows.length === 0) break;
     summary.claimed += rows.length;
     deps.logger?.debug("claimed deliveries", { count: rows.length });
 
-    for (const outcome of await Promise.all(rows.map((r) => deliver(deps, r)))) {
+    const outcomes = await Promise.all(
+      rows.map((r) => deliver(deps, r).catch((): Outcome => "unrecorded")),
+    );
+    for (const outcome of outcomes) {
       if (outcome !== "unrecorded") summary[outcome] += 1;
     }
   }

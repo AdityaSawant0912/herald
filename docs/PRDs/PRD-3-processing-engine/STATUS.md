@@ -23,6 +23,7 @@ Last updated: 2026-12-04
 - A delivery whose `recordResult` fails counts only as `claimed` in the summary; its lease expires and a later run retries it.
 - `onFailed` / `onDead` receive the raw thrown error when there is one, otherwise the recorded error string (unknown event/channel).
 - Mutation check: removing the backoff cap, the `leaseMs > sendTimeoutMs` check, the memory-store `notificationId` filter, and the `maxAttempts` check each fail tests (1, 1, 2, 1). Restored.
+- Review fixes (caveman review on PR #16): send timeout enforced with `Promise.race` even when an adapter ignores `ctx.signal`; nonsense `retryAfterMs` ignored; claims judged against the call's start time (lease extended by elapsed time) plus a 1 ms retry floor, so one call never re-sends its own retries; logger failures inside hook handling can't throw out of `processPending`; `retry` policy validated at startup; inline send budget = `sendTimeoutMs`. Each fix mutation-checked.
 - Verified: zero runtime deps, no `node:` imports in `src/`, `inbox.*` still `not_implemented`, docs build includes the three new pages.
 
 ## Blockers
@@ -31,4 +32,4 @@ None.
 
 ## Log
 
-- 2026-12-04: PLAN.md drafted and approved. Implementation done locally: 84 tests, typecheck, lint, build, docs-build green.
+- 2026-12-04: PLAN.md drafted and approved. Implementation done locally: 89 tests, typecheck, lint, build, docs-build green.
