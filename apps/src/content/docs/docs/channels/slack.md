@@ -1,15 +1,15 @@
 ---
 title: Slack
 description: Post notifications to Slack channels and DMs with your bot token.
+sidebar:
+  order: 3
 ---
 
 The Slack channel posts each delivery with Slack's [`chat.postMessage`](https://docs.slack.dev/reference/methods/chat.postMessage). It uses the platform `fetch`: no Slack SDK, no extra dependencies.
 
 ## Setup
 
-1. Create a Slack app at [api.slack.com/apps](https://api.slack.com/apps) and install it to your workspace.
-2. Give its bot the `chat:write` scope. Add `chat:write.public` if it should post in public channels it hasn't joined; otherwise invite the bot to each channel.
-3. Copy the **Bot User OAuth Token** (`xoxb-…`) into your environment.
+You need a Slack app with the `chat:write` scope and its **Bot User OAuth Token** (`xoxb-…`). [Set up Slack](/docs/guides/slack-setup/) walks through it with a copy-paste app manifest, plus finding channel and user ids.
 
 ```ts
 import { createHerald, defineEvent, inAppChannel } from "@useherald/core";

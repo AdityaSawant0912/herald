@@ -1,6 +1,8 @@
 ---
 title: Delivery model
 description: What Herald guarantees, and what it cannot.
+sidebar:
+  order: 6
 ---
 
 Herald is **at-least-once**.

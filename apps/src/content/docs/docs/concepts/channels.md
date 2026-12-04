@@ -1,6 +1,8 @@
 ---
 title: Channels
 description: What a channel adapter does and how errors are classified.
+sidebar:
+  order: 4
 ---
 
 A **channel** delivers one kind of message: Slack, email, in-app. It implements the [`Channel`](/docs/api/channel/) interface:

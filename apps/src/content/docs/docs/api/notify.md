@@ -1,6 +1,8 @@
 ---
 title: notify
 description: Queue a notification.
+sidebar:
+  order: 3
 ---
 
 ```ts

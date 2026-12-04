@@ -1,6 +1,8 @@
 ---
 title: createHerald
 description: Build a Herald instance from a store, channels and events.
+sidebar:
+  order: 1
 ---
 
 ```ts

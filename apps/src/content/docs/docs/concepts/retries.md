@@ -1,6 +1,8 @@
 ---
 title: Retries and errors
 description: Backoff, error classification, Retry-After, timeouts and dead deliveries.
+sidebar:
+  order: 5
 ---
 
 Every delivery fails on its own: one channel failing never blocks the others.

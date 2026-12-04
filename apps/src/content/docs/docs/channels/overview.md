@@ -1,6 +1,9 @@
 ---
 title: Channels
 description: The channels Herald ships, and how a channel plugs in.
+sidebar:
+  label: Overview
+  order: 1
 ---
 
 A channel delivers one kind of message. Every channel implements the same [`Channel`](/docs/api/channel/) interface, so Herald's retries, timeouts, hooks and per-delivery status work identically across all of them.

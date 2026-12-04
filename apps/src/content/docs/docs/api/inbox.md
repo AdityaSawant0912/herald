@@ -1,6 +1,8 @@
 ---
 title: inbox
 description: Read and update a recipient's in-app inbox.
+sidebar:
+  order: 5
 ---
 
 ```ts

@@ -1,6 +1,8 @@
 ---
 title: Writing a channel adapter
 description: Implement Channel for any provider and prove it with the contract suite.
+sidebar:
+  order: 5
 ---
 
 A channel is any object implementing [`Channel`](/docs/api/channel/):

@@ -1,6 +1,8 @@
 ---
 title: Channel
 description: The interface every channel adapter implements.
+sidebar:
+  order: 6
 ---
 
 ```ts

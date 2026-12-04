@@ -1,6 +1,8 @@
 ---
 title: Processing and scheduling
 description: How processPending delivers queued work, and how to run it on a server, cron or serverless.
+sidebar:
+  order: 3
 ---
 
 `notify()` only queues. Delivery happens in `processPending()`, which **you** schedule. Herald runs no timers of its own, so the same code works on a long-lived server and in a serverless function.

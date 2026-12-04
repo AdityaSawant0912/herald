@@ -1,6 +1,8 @@
 ---
 title: Stores
 description: The persistence contract Herald needs from your database.
+sidebar:
+  order: 7
 ---
 
 Herald owns no database. You give it a [`Store`](/docs/api/store/), and it keeps notifications, deliveries and the in-app inbox there. A store never sees templates, channels or preferences.

@@ -1,6 +1,8 @@
 ---
 title: Postgres store
 description: Run Herald on your own Postgres database.
+sidebar:
+  order: 1
 ---
 
 ```ts
