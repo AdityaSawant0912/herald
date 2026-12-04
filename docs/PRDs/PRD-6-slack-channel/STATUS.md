@@ -10,7 +10,7 @@ Last updated: 2026-12-04
 - [x] 3. Rate-limit attempt refund: `ErrorClass.rateLimited`, `refundAttempt`, engine, contract case, memory + Postgres
 - [x] 4. `src/slack.ts` + `./slack` subpath entry
 - [x] 5. Tests: contract, classification, request shape, engine 429 path
-- [ ] 6. Live smoke test (`test/slack.live.test.ts` written; owner runs it)
+- [x] 6. Live smoke test (owner ran it 2026-12-04: both pass, message received)
 - [x] 7. Mutation check
 - [x] 8. Docs pages
 - [x] 9. Changeset, PR, CI green, release, docs deployed
@@ -28,10 +28,11 @@ Last updated: 2026-12-04
 
 ## Blockers
 
-None. (Live smoke test still to be run by the owner once against a test workspace.)
+None.
 
 ## Log
 
+- 2026-12-04: Owner ran the live smoke test against a real workspace: post returns `channel:ts`, unknown channel classified permanent, message received.
 - 2026-12-04: Done. PR #23 merged; released in `0.6.0` with PRD 5; docs deployed by Vercel from `main`.
 - 2026-12-04: Implemented locally: 188 tests pass (50 skipped: real-Postgres and live Slack suites), typecheck, lint, build, docs-build green. Code review done; 4 code findings fixed, 192 tests pass.
 - 2026-12-04: PLAN.md drafted and approved (defaults). Implementation started.
