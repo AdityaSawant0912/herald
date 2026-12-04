@@ -30,7 +30,7 @@ const IDENT = /^[a-z_][a-z0-9_]*$/;
 const DIGITS = /^\d{1,18}$/;
 const DEFAULT_PAGE = 50;
 const TERMINAL: readonly TerminalStatus[] = ["sent", "dead", "skipped", "cancelled"];
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 
 function checkSchema(schema: string): string {
   if (!IDENT.test(schema))
@@ -113,6 +113,12 @@ CREATE INDEX IF NOT EXISTS herald_inbox_recipient_idx
   ON ${s}.herald_inbox (recipient_id, created_at DESC, id DESC);
 CREATE INDEX IF NOT EXISTS herald_inbox_unread_idx
   ON ${s}.herald_inbox (recipient_id) WHERE read_at IS NULL;
+
+-- v2: idempotent inbox writes (a retried in-app delivery never shows twice).
+-- ADD COLUMN without a default is metadata-only: instant on any table size.
+ALTER TABLE ${s}.herald_inbox ADD COLUMN IF NOT EXISTS idempotency_key text;
+CREATE UNIQUE INDEX IF NOT EXISTS herald_inbox_key_idx
+  ON ${s}.herald_inbox (idempotency_key);
 
 INSERT INTO ${s}.herald_schema_version (version) VALUES (${SCHEMA_VERSION}) ON CONFLICT DO NOTHING;
 `.trim();
@@ -391,13 +397,26 @@ $herald$`);
     },
 
     async inboxAdd(item) {
-      const [r] = await rows(
-        `INSERT INTO ${I} (recipient_id, notification_id, title, body, data)
-         VALUES ($1, $2, $3, $4, $5::jsonb)
-         RETURNING id::text AS id, recipient_id, notification_id, title, body, data, created_at, read_at`,
-        [item.recipientId, item.notificationId, item.title, item.body, item.data === undefined ? null : jsonParam(item.data)],
+      const cols = "id::text AS id, recipient_id, notification_id, title, body, data, created_at, read_at";
+      const inserted = await rows(
+        `INSERT INTO ${I} (recipient_id, notification_id, title, body, data, idempotency_key)
+         VALUES ($1, $2, $3, $4, $5::jsonb, $6)
+         ON CONFLICT (idempotency_key) DO NOTHING
+         RETURNING ${cols}`,
+        [
+          item.recipientId,
+          item.notificationId,
+          item.title,
+          item.body,
+          item.data === undefined ? null : jsonParam(item.data),
+          item.key ?? null, // NULL keys never conflict
+        ],
       );
-      return inboxItem(r!);
+      if (inserted[0]) return inboxItem(inserted[0]);
+      // Key already used. Separate statement for the same snapshot reason as enqueue.
+      const [existing] = await rows(`SELECT ${cols} FROM ${I} WHERE idempotency_key = $1`, [item.key]);
+      if (!existing) throw new Error(`inboxAdd: key "${item.key}" conflicted but no row was found`);
+      return inboxItem(existing);
     },
 
     async inboxList(q): Promise<InboxPage> {

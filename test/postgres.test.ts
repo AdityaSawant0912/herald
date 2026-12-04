@@ -23,11 +23,32 @@ async function freshStore(db: Queryable) {
 /** Behavior every Postgres-compatible driver must show, beyond the shared contract. */
 function postgresCases(name: string, db: () => Queryable) {
   describe(`postgres extras: ${name}`, () => {
-    it("migrate is idempotent and records schema version 1", async () => {
+    it("migrate is idempotent and records schema version 2", async () => {
       const { store, schema, cleanup } = await freshStore(db());
       await store.migrate!();
-      const { rows } = await db().query(`SELECT version FROM ${schema}.herald_schema_version`);
-      expect(rows).toEqual([{ version: 1 }]);
+      const { rows } = await db().query(`SELECT max(version) AS v FROM ${schema}.herald_schema_version`);
+      expect(rows).toEqual([{ v: 2 }]);
+      await cleanup();
+    });
+
+    it("migrate upgrades a v1 database to v2 without losing inbox rows", async () => {
+      const { store, schema, cleanup } = await freshStore(db());
+      // Roll the schema back to its v1 shape, with an existing row.
+      await db().query(`DROP INDEX ${schema}.herald_inbox_key_idx`);
+      await db().query(`ALTER TABLE ${schema}.herald_inbox DROP COLUMN idempotency_key`);
+      await db().query(`DELETE FROM ${schema}.herald_schema_version`);
+      await db().query(`INSERT INTO ${schema}.herald_schema_version (version) VALUES (1)`);
+      await db().query(
+        `INSERT INTO ${schema}.herald_inbox (recipient_id, notification_id, title, body) VALUES ('u1', 'n1', 'old', 'b')`,
+      );
+
+      await store.migrate!();
+
+      const { rows } = await db().query(`SELECT version FROM ${schema}.herald_schema_version ORDER BY version`);
+      expect(rows).toEqual([{ version: 1 }, { version: 2 }]);
+      expect((await store.inboxList({ recipientId: "u1" })).items.map((i) => i.title)).toEqual(["old"]);
+      const a = await store.inboxAdd({ recipientId: "u1", notificationId: "n2", title: "new", body: "b", key: "k" });
+      expect((await store.inboxAdd({ recipientId: "u1", notificationId: "n2", title: "new", body: "b", key: "k" })).id).toBe(a.id);
       await cleanup();
     });
 

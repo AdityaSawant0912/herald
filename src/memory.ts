@@ -64,6 +64,7 @@ export function memoryStore(options: MemoryStoreOptions = {}): Store {
   const byKey = new Map<string, string>();
   const deliveries = new Map<string, DeliveryRecord>();
   const inbox = new Map<string, InboxItem>();
+  const inboxByKey = new Map<string, string>();
 
   const out = <T>(v: T): T => structuredClone(v);
   // Stored values go through JSON, as with a SQL store's jsonb: a Date comes back as a string,
@@ -226,7 +227,9 @@ export function memoryStore(options: MemoryStoreOptions = {}): Store {
     },
 
     async inboxAdd(item) {
-      const { data, ...rest } = item;
+      const { data, key, ...rest } = item;
+      const existing = key !== undefined ? inbox.get(inboxByKey.get(key) ?? "") : undefined;
+      if (existing) return out(existing);
       const created: InboxItem = {
         ...out(rest),
         ...(data !== undefined && data !== null && { data: json(data) }), // like a NULL jsonb column
@@ -235,6 +238,7 @@ export function memoryStore(options: MemoryStoreOptions = {}): Store {
         readAt: null,
       };
       inbox.set(created.id, created);
+      if (key !== undefined) inboxByKey.set(key, created.id);
       return out(created);
     },
 

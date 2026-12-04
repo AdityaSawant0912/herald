@@ -55,6 +55,17 @@ Herald never migrates on its own. Run it deliberately, not on a serverless cold 
 - For a custom schema that doesn't exist yet, `migrate()` creates it, which needs `CREATE` on the database. Create it yourself (as above) if the app role doesn't have that.
 - At runtime the app role only needs `SELECT`, `INSERT`, `UPDATE` and `DELETE` on the four tables.
 
+### Upgrading
+
+Each release that changes the schema bumps its version. Run `await store.migrate()` again after upgrading, or, if you manage migrations yourself, add a new migration with the current `postgresSchemaSql()` output: the script is idempotent, so re-running it only applies what's missing.
+
+| Version | Release | Change |
+|---|---|---|
+| 1 | 0.5.0 | initial tables |
+| 2 | 0.6.0 | `herald_inbox.idempotency_key` + unique index (exactly-once in-app items) |
+
+A database still on v1 fails in-app deliveries with `column "idempotency_key" does not exist` until it is upgraded. The v2 column is added without a default, which is instant on any table size; building the unique index blocks writes to `herald_inbox` while it runs.
+
 ## Tables
 
 | Table | Holds |
@@ -62,7 +73,7 @@ Herald never migrates on its own. Run it deliberately, not on a serverless cold 
 | `herald_notifications` | one row per `notify()`: event, payload (`jsonb`), priority, idempotency key (unique), subject |
 | `herald_deliveries` | one row per recipient and channel: status, attempts, next attempt, lease, last error |
 | `herald_inbox` | in-app inbox items |
-| `herald_schema_version` | applied schema version |
+| `herald_schema_version` | applied schema versions |
 
 Ids are `bigint` and appear as strings in Herald's API. Timestamps have millisecond precision, matching JavaScript `Date`.
 

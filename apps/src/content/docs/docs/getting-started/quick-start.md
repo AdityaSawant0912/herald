@@ -4,7 +4,7 @@ description: Configure Herald with events, channels and a store.
 ---
 
 :::caution
-Herald is pre-release. First-party Slack, email and in-app channels and the Postgres store arrive in the next releases; `inbox` throws `not_implemented` until then. Bring your own `Channel` meanwhile.
+Herald is pre-release. The [in-app channel](/docs/channels/in-app/) and the [Postgres store](/docs/stores/postgres/) are available; Slack and email channels arrive in the next releases. Bring your own `Channel` meanwhile.
 :::
 
 ```ts

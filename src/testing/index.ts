@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import type { Channel, SendContext } from "../channel.js";
 import type { NewDelivery, Store } from "../store.js";
 import type { DeliveryStatus } from "../types.js";
 
@@ -481,6 +482,18 @@ export function runStoreContract({ name, create }: StoreContractOptions): void {
     });
 
     describe("inbox", () => {
+      it("inboxAdd with a key is idempotent: same item back, nothing new", async () => {
+        const base = { recipientId: "u1", notificationId: "n1", title: "t", body: "b" };
+        const a = await store.inboxAdd({ ...base, key: "delivery-1" });
+        const b = await store.inboxAdd({ ...base, title: "different", key: "delivery-1" });
+        expect(b.id).toBe(a.id);
+        expect(b.title).toBe("t");
+        await store.inboxAdd({ ...base, key: "delivery-2" });
+        await store.inboxAdd(base); // no key: never deduplicated
+        await store.inboxAdd(base);
+        expect(await store.inboxUnreadCount("u1")).toBe(4);
+      });
+
       const add = (recipientId: string, title = "t") =>
         store.inboxAdd({ recipientId, notificationId: "n1", title, body: "b" });
 
@@ -529,6 +542,106 @@ export function runStoreContract({ name, create }: StoreContractOptions): void {
         expect(await store.inboxMarkAllRead("u1")).toBe(0);
         expect(await store.inboxUnreadCount("u2")).toBe(1);
       });
+    });
+  });
+}
+
+export interface ChannelContractOptions<M, A> {
+  /** Shown in the suite title. */
+  name: string;
+  /** Fresh channel (and whatever backs it) for every test. */
+  create: () => Promise<{
+    channel: Channel<M, A>;
+    /** A valid message for this channel. */
+    message: M;
+    /** A valid address. */
+    address: A;
+    /** How many times the message has actually landed. Enables the delivery checks. */
+    delivered?: () => Promise<number>;
+    /** The channel deduplicates on `ctx.idempotencyKey` (checked only with `delivered`). */
+    dedupes?: boolean;
+    cleanup?: () => Promise<void>;
+  }>;
+}
+
+let ctxSeq = 0;
+const sendContext = (key = `contract-${++ctxSeq}`): SendContext => ({
+  idempotencyKey: key,
+  attempt: 1,
+  notificationId: "contract-notification",
+  deliveryId: `contract-delivery-${ctxSeq}`,
+  signal: AbortSignal.timeout(10_000),
+});
+
+/** Inputs `classifyError` must survive: whatever a provider or the network can throw. */
+const ODD_ERRORS: unknown[] = [
+  undefined,
+  null,
+  "a string",
+  42,
+  new Error("plain"),
+  new TypeError("fetch failed"),
+  Object.assign(new Error("aborted"), { name: "AbortError" }),
+  { status: 500 },
+  { status: 429, headers: { "retry-after": "2" } },
+  { status: 429, headers: { "retry-after": "not a number" } },
+  { code: "ECONNRESET" },
+  { response: { status: 503 } },
+];
+
+/**
+ * The Channel contract: what Herald's engine relies on from every channel.
+ * Run it from your adapter's test file. Provider-specific behavior (how a 429
+ * is parsed, say) belongs in the adapter's own tests.
+ */
+export function runChannelContract<M, A>({ name, create }: ChannelContractOptions<M, A>): void {
+  describe(`Channel contract: ${name}`, () => {
+    let h: Awaited<ReturnType<ChannelContractOptions<M, A>["create"]>>;
+
+    beforeEach(async () => {
+      h = await create();
+    });
+    afterEach(async () => {
+      await h.cleanup?.();
+    });
+
+    it("has a non-empty name", () => {
+      expect(typeof h.channel.name).toBe("string");
+      expect(h.channel.name.length).toBeGreaterThan(0);
+    });
+
+    it("send resolves with a SendResult object", async () => {
+      const res = await h.channel.send(h.message, h.address, sendContext());
+      expect(res).toBeTypeOf("object");
+      expect(res).not.toBeNull();
+      if (res.providerId !== undefined) expect(res.providerId).toBeTypeOf("string");
+    });
+
+    it("classifyError never throws and always returns a valid ErrorClass", () => {
+      for (const err of ODD_ERRORS) {
+        const cls = h.channel.classifyError(err);
+        expect(cls.retryable, `retryable for ${String(err)}`).toBeTypeOf("boolean");
+        if (cls.retryAfterMs !== undefined) {
+          expect(Number.isFinite(cls.retryAfterMs), `retryAfterMs for ${String(err)}`).toBe(true);
+          expect(cls.retryAfterMs).toBeGreaterThanOrEqual(0);
+        }
+      }
+    });
+
+    it("one send lands once", async (t) => {
+      if (!h.delivered) return t.skip();
+      const before = await h.delivered();
+      await h.channel.send(h.message, h.address, sendContext());
+      expect(await h.delivered()).toBe(before + 1);
+    });
+
+    it("a repeated idempotencyKey does not land twice (channels that dedupe)", async (t) => {
+      if (!h.delivered || !h.dedupes) return t.skip();
+      const before = await h.delivered();
+      const key = `contract-dup-${++ctxSeq}`;
+      await h.channel.send(h.message, h.address, sendContext(key));
+      await h.channel.send(h.message, h.address, sendContext(key));
+      expect(await h.delivered()).toBe(before + 1);
     });
   });
 }

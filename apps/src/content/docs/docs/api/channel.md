@@ -10,11 +10,15 @@ interface Channel<TMessage = unknown, TAddress = unknown> {
   classifyError(err: unknown): ErrorClass;
 }
 
-interface SendContext { idempotencyKey: string; attempt: number; signal?: AbortSignal }
+interface SendContext {
+  idempotencyKey: string;  // stable across this delivery's retries
+  attempt: number;         // 1-based
+  notificationId: string;
+  deliveryId: string;
+  signal?: AbortSignal;    // aborts after sendTimeoutMs
+}
 interface SendResult  { providerId?: string }
 interface ErrorClass  { retryable: boolean; retryAfterMs?: number }
 ```
 
-`ctx.signal` aborts after `sendTimeoutMs`. `ctx.attempt` is 1-based. `ctx.idempotencyKey` is stable across a delivery's retries.
-
-See [Channels](/docs/concepts/channels/) and [Retries and errors](/docs/concepts/retries/) for how errors are classified.
+See [Writing a channel adapter](/docs/channels/writing-a-channel/) for the rules and the contract suite. See [Channels](/docs/concepts/channels/) and [Retries and errors](/docs/concepts/retries/) for how errors are classified.

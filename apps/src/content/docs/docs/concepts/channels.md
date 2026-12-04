@@ -30,7 +30,7 @@ Adapters own this because only they know what their provider's errors mean. The 
 
 ## The send context
 
-`ctx.idempotencyKey` is stable across retries of the same delivery. Pass it to providers that deduplicate. `ctx.attempt` is 1-based. `ctx.signal` aborts after `sendTimeoutMs` (default 15 s); pass it to `fetch` or your SDK. A send that times out is retried, so the idempotency key matters there too.
+`ctx.idempotencyKey` is stable across retries of the same delivery. Pass it to providers that deduplicate. `ctx.attempt` is 1-based. `ctx.notificationId` and `ctx.deliveryId` identify what is being sent. `ctx.signal` aborts after `sendTimeoutMs` (default 15 s); pass it to `fetch` or your SDK. A send that times out is retried, so the idempotency key matters there too.
 
 ## Failing independently
 
