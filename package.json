@@ -70,7 +70,7 @@
   "bugs": {
     "url": "https://github.com/AdityaSawant0912/herald/issues"
   },
-  "homepage": "https://github.com/AdityaSawant0912/herald#readme",
+  "homepage": "https://herald.adityasawant.dev",
   "peerDependencies": {
     "vitest": ">=3"
   },

@@ -19,6 +19,6 @@ Herald applies recipient preferences, renders per-channel messages, sends throug
 npm i @useherald/core
 ```
 
-Docs: see `apps/` (Astro site). Planning: `docs/`.
+Docs: https://herald.adityasawant.dev (source in `apps/`). Planning: `docs/`.
 
 MIT

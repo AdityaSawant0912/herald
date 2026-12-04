@@ -1,18 +1,18 @@
 # PRD 8 — Status
 
-State: **in progress** (D1 to D5 approved; Q7 docs domain open; 1.0 waits on CRM staging per D5)
+State: **in progress** (all decisions made; 1.0 waits on CRM staging per D5)
 Last updated: 2026-12-04
 
 ## Checklist
 
-- [ ] 1. Owner confirms D1 to D5, D4 events, docs domain (Q7). D1 to D5 approved as proposed 2026-12-04; Q7 open
+- [x] 1. Owner confirms D1 to D5, D4 events, docs domain (Q7). D1 to D5 approved as proposed; Q7 = herald.adityasawant.dev (2026-12-04)
 - [x] 2. postgres.js shim + contract suite in CI
 - [x] 3. Integration guide, Postgres page update
-- [ ] 4. CRM PRD written in the CRM repo
+- [x] 4. CRM PRD written in the CRM repo (`R:\SK-CRM\docs\prds-notifications`, untracked there; owner reviews and commits)
 - [ ] 5. CRM implementation on staging
 - [ ] 6. Herald fixes from CRM feedback
 - [x] 7. API walk-through; remove `not_implemented`
-- [ ] 8. README; site URL
+- [ ] 8. README; site URL (site URL done; README rewrite open)
 - [ ] 9. Code review; fix findings
 - [ ] 10. Major changeset, PR, CI green, release 1.0.0, docs deployed
 
@@ -51,6 +51,7 @@ None.
 
 ## Log
 
+- 2026-12-04: Q7 answered: docs at https://herald.adityasawant.dev (live). `site` and package `homepage` set. CRM PRD 033 drafted in the CRM repo; CRM worker is esbuild-bundled to CJS, verified Herald bundles and runs under those flags.
 - 2026-12-04: Owner approved D3 to D5 as proposed. API walk-through recorded; `not_implemented` removed (minor changeset). D4 events go into the CRM PRD. 1.0.0 waits for the D5 gate.
 - 2026-12-04: Owner approved D1, D2. postgres.js suite + jsonb fix, Postgres page (postgres.js, Supabase), guide `guides/existing-app.md`. 390 tests pass locally against Postgres 15; docs build passes.
 - 2026-12-04: PLAN.md drafted after surveying SK CRM (postgres.js, BullMQ worker, Supabase, Mailtrap; no notification system yet).
