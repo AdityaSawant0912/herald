@@ -1,6 +1,6 @@
 # PRD 4 — Status
 
-State: **in progress**
+State: **done**
 Last updated: 2026-12-04
 
 ## Checklist
@@ -13,7 +13,7 @@ Last updated: 2026-12-04
 - [x] 6. Postgres-only cases, e2e, mutation check (real Postgres: all pass in CI; `SKIP LOCKED` mutation not run, see decisions)
 - [x] 7. Entry, exports, build check (no `pg` import in `src/`)
 - [x] 8. Docs pages
-- [ ] 9. Changeset, PR, CI green, release, docs deployed
+- [x] 9. Changeset, PR, CI green, release, docs deployed
 
 ## Decisions made during work
 
@@ -37,6 +37,8 @@ Last updated: 2026-12-04
 None. PRD 3 done (0.4.0 live). None.
 
 ## Log
+
+- 2026-12-04: DONE. PR #19 merged, Version Packages #20 merged, `@useherald/core@0.5.0` live on npm.
 
 - 2026-12-04: PLAN.md drafted and approved.
 - 2026-12-04: Caveman review folded in: purge CTE snapshot fix, `DO` block migration (extended-protocol drivers), Postgres 15 minimum, claim as two `SKIP LOCKED` CTEs, `undefined` to `null` in JSON round-trip, `recipientId` omitted when `NULL`, FK without cascade, namespaced advisory lock key, lease computed in JS, Neon `Pool` only.

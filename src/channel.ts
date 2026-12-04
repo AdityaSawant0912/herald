@@ -3,7 +3,11 @@ export interface SendContext {
   idempotencyKey: string;
   /** 1-based attempt number. */
   attempt: number;
-  /** Aborts when the processing time budget runs out. */
+  /** The notification this delivery belongs to. */
+  notificationId: string;
+  /** This delivery (one recipient, one channel). */
+  deliveryId: string;
+  /** Aborts after `sendTimeoutMs`. Herald stops waiting then, whether or not the adapter listens. */
   signal?: AbortSignal;
 }
 

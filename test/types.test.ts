@@ -1,5 +1,5 @@
 import { expect, expectTypeOf, it } from "vitest";
-import { HeraldError, createHerald, defineEvent } from "../src/index.js";
+import { createHerald, defineEvent } from "../src/index.js";
 import type { Store } from "../src/index.js";
 import { fakeStore, inboxChannel, textChannel } from "./helpers.js";
 
@@ -68,13 +68,6 @@ it("event may only allow registered channels", () => {
         }),
       },
     }));
-});
-
-it("inbox is still not implemented", async () => {
-  await expect(herald.inbox.markRead("u", [])).rejects.toBeInstanceOf(HeraldError);
-  await expect(herald.inbox.list({ recipientId: "u" })).rejects.toMatchObject({
-    code: "not_implemented",
-  });
 });
 
 it("Store exposes the CRM methods with the agreed shapes", () => {

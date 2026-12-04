@@ -18,7 +18,7 @@ interface Store {
   getNotification(id: string): Promise<{ notification: NotificationRecord; deliveries: DeliveryRecord[] } | null>;
 
   // in-app inbox
-  inboxAdd(item: Omit<InboxItem, "id" | "createdAt" | "readAt">): Promise<InboxItem>;
+  inboxAdd(item: Omit<InboxItem, "id" | "createdAt" | "readAt"> & { key?: string }): Promise<InboxItem>;
   inboxList(q: InboxQuery): Promise<InboxPage>;
   inboxMarkRead(recipientId: string, ids: readonly string[]): Promise<void>;
   inboxUnreadCount(recipientId: string): Promise<number>;
@@ -54,5 +54,7 @@ type DeliveryResult =
 **`cancel({ subject })`** sets every `pending` or `retry` delivery of notifications with that subject to `cancelled` and returns how many it changed. A `sending` delivery is already out the door and is left alone.
 
 **`purge`** deletes deliveries created before `olderThan` whose status is terminal (`sent`, `dead`, `skipped`, `cancelled`; narrow it with `statuses`), then notifications older than `olderThan` left with no deliveries. It never deletes `pending`, `retry` or `sending` rows and does not touch the inbox. It returns the number of deliveries deleted.
+
+**`inboxAdd`** with a `key` is idempotent: if an item with that key exists, it returns that item and creates nothing. The in-app channel passes the delivery's idempotency key, so a retried delivery never shows twice. Items without a key are never deduplicated.
 
 **`inboxUnreadCount`** feeds a badge. **`inboxMarkAllRead`** marks every unread item read and returns the number of rows it updated.

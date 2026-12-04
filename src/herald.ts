@@ -42,10 +42,27 @@ export interface Herald<Ev extends Record<string, AnyEventDef>> {
   ): Promise<string>;
   /** Claim and deliver due work. The host schedules this (interval, cron, queue trigger). */
   processPending(opts?: ProcessOptions): Promise<ProcessSummary>;
+  /**
+   * The in-app inbox. `recipientId` must come from your authenticated session,
+   * never from the client request.
+   */
   inbox: {
+    /** Newest first, keyset-paginated. */
     list(q: InboxQuery): Promise<InboxPage>;
+    /** Ids belonging to another recipient are ignored. */
     markRead(recipientId: string, ids: readonly string[]): Promise<void>;
+    /** For the bell badge. */
+    unreadCount(recipientId: string): Promise<number>;
+    /** Returns how many items were marked. */
+    markAllRead(recipientId: string): Promise<number>;
   };
+}
+
+/** A missing session id (`user?.id`) must fail loudly, not read as an empty inbox. */
+function who(recipientId: unknown): string {
+  if (typeof recipientId !== "string" || recipientId === "")
+    throw new HeraldError("invalid_targets", "inbox: recipientId must be a non-empty string");
+  return recipientId;
 }
 
 export const defaultRetry: RetryPolicy = {
@@ -124,8 +141,7 @@ function validate(config: HeraldConfig<ChannelMap, Record<string, AnyEventDef>>)
 /**
  * Validates config at startup (missing templates, unregistered channels are
  * errors here, not at send time). `notify` queues durably (and sends inline on
- * request); `processPending` delivers. `inbox` throws `not_implemented` until
- * a later release.
+ * request); `processPending` delivers; `inbox` reads the in-app inbox.
  */
 export function createHerald<
   const Ch extends ChannelMap,
@@ -143,10 +159,6 @@ export function createHerald<
     now: config.now ?? (() => new Date()),
     leaseMs: config.leaseMs ?? DEFAULT_LEASE_MS,
     sendTimeoutMs: config.sendTimeoutMs ?? DEFAULT_SEND_TIMEOUT_MS,
-  };
-
-  const notImplemented = (what: string): never => {
-    throw new HeraldError("not_implemented", `${what} is not implemented yet`);
   };
 
   return {
@@ -175,12 +187,10 @@ export function createHerald<
       return runProcess(engine, opts);
     },
     inbox: {
-      async list() {
-        return notImplemented("inbox.list()");
-      },
-      async markRead() {
-        return notImplemented("inbox.markRead()");
-      },
+      list: async (q) => config.store.inboxList({ ...q, recipientId: who(q?.recipientId) }),
+      markRead: async (recipientId, ids) => config.store.inboxMarkRead(who(recipientId), ids),
+      unreadCount: async (recipientId) => config.store.inboxUnreadCount(who(recipientId)),
+      markAllRead: async (recipientId) => config.store.inboxMarkAllRead(who(recipientId)),
     },
   };
 }

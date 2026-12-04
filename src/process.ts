@@ -74,6 +74,8 @@ async function attempt(
       channel.send(message, row.address, {
         idempotencyKey: `${n.idempotencyKey}:${row.id}`,
         attempt: row.attempts,
+        notificationId: n.id,
+        deliveryId: row.id,
         signal,
       }),
       timedOut,

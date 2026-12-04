@@ -38,6 +38,6 @@ function createHerald<Ch, Ev>(config: HeraldConfig<Ch, Ev>): Herald<Ev>
 
 - [`notify(event, payload, targets): Promise<string>`](/docs/api/notify/): queues and resolves with the notification id. Channel failures never reach the caller.
 - [`processPending(opts?): Promise<ProcessSummary>`](/docs/api/process-pending/): claims and delivers due work. You schedule it.
-- `inbox.list(query)` and `inbox.markRead(recipientId, ids)`.
+- [`inbox`](/docs/api/inbox/): `list`, `markRead`, `unreadCount`, `markAllRead` for the in-app inbox.
 
-`inbox` throws `not_implemented` until a later release.
+
