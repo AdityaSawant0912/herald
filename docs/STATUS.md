@@ -4,7 +4,7 @@ Last updated: 2026-12-04
 
 ## Current
 
-Next: PRD 3 (processing-engine), in progress. PRD 2 done: `@useherald/core@0.3.0` published. PRD 1 done: `@useherald/core@0.1.0` published. PRD 0 done: `@useherald/core@0.0.1` published.
+PRD 4 (postgres-store) in progress. PRD 3 done: `@useherald/core@0.4.0` published. PRD 2 done: `@useherald/core@0.3.0` published. PRD 1 done: `@useherald/core@0.1.0` published. PRD 0 done: `@useherald/core@0.0.1` published.
 
 ## PRDs
 
@@ -13,8 +13,8 @@ Next: PRD 3 (processing-engine), in progress. PRD 2 done: `@useherald/core@0.3.0
 | 0 | repo-setup | done |
 | 1 | core-contracts | done |
 | 2 | enqueue-and-memory-store | done |
-| 3 | processing-engine | in progress |
-| 4 | postgres-store | planned |
+| 3 | processing-engine | done |
+| 4 | postgres-store | in progress |
 | 5 | in-app-channel | not started |
 | 6 | slack-channel | not started |
 | 7 | email-channel | not started |
@@ -46,3 +46,5 @@ Q6 resolved (npmjs.com, `@useherald/core`; needs npm org `@useherald`; trusted p
 - 2026-12-04: PRD 3 PLAN.md drafted. Q2 (digests) defaulted to later.
 - 2026-12-04: PRD 3 plan approved (defaults). Implementation started.
 - 2026-12-04: PR #16 merged (PRD 3); Version Packages PR pending. PRD 4 PLAN.md drafted and approved (defaults).
+- 2026-12-04: 0.4.0 staged on npm (awaiting owner approval; a re-publish attempt hit 409). PRD 4 implementation started at owner request.
+- 2026-12-04: 0.4.0 live (owner approved the staged publish). PRD 3 done.
