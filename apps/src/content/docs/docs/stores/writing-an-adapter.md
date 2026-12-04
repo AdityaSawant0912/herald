@@ -36,7 +36,7 @@ The suite asserts behavior, never id formats: ids are opaque.
 
 ## Hints for SQL stores
 
-The [Postgres store](/docs/stores/postgres/) (`src/postgres.ts`) is the reference SQL implementation. The parts that are easy to get wrong:
+The [Postgres store](/docs/stores/postgres/) ([`src/postgres.ts`](https://github.com/AdityaSawant0912/herald/blob/main/src/postgres.ts)) is the reference SQL implementation. The parts that are easy to get wrong:
 
 - `claim`: two locked subqueries, one for due `pending`/`retry` rows and one for expired leases, each `ORDER BY ... LIMIT n FOR UPDATE SKIP LOCKED`, feeding one `UPDATE ... RETURNING`. `FOR UPDATE` isn't allowed with `UNION`, and an `OR` across the two cases defeats partial indexes.
 - `enqueue`: `INSERT ... ON CONFLICT (idempotency_key) DO NOTHING`. When it inserts nothing, read the existing id in a **second** statement: under a concurrent insert the conflicting row isn't visible in the first statement's snapshot.

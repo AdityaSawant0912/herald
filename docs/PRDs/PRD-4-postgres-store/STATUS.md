@@ -29,11 +29,12 @@ Last updated: 2026-12-04
 - **PGlite runs the full contract suite in every `pnpm test`** (dev dependency only), so the SQL is checked without Docker. Real Postgres via `pg` runs it again plus the parallelism cases; `HERALD_TEST_POSTGRES_URL` is required when `CI` is set.
 - New contract case: a notification with no deliveries survives purge until it is older than the cutoff (the PRD 2 rule had no test; found by the purge-age mutation).
 - Build: `splitting: true` in tsup. Without it each entry bundled its own copy of `HeraldError`, so `instanceof HeraldError` failed for errors thrown from `/postgres`.
+- Review fixes (caveman review on #19): no `CREATE SCHEMA` for `public` (Postgres checks CREATE-on-database before IF NOT EXISTS, so least-privilege roles failed); ids capped at 18 digits so a huge id is "not found", not a `bigint` cast error; purge uses an anti-join instead of `NOT IN` (scales to huge first purges); schema identifiers are quoted (reserved words like `user` work); memory store omits inbox `data: null` like Postgres; docs cover permissions and purge cadence. Each fix mutation-checked.
 - Mutation check on PGlite: removing the `recordResult` sending guard, the purge deleted-ids exclusion, the purge notification age check, the expired-lease reclaim, or breaking the `created` flag each fail tests. `SKIP LOCKED` removal can only show up on real Postgres with parallel connections (CI).
 
 ## Blockers
 
-None. PRD 3 `done` waits on owner approving staged 0.4.0 on npm. None.
+None. PRD 3 done (0.4.0 live). None.
 
 ## Log
 

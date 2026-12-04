@@ -17,7 +17,7 @@ async function freshStore(db: Queryable) {
   const schema = freshSchema();
   const store = postgresStore({ db, schema });
   await store.migrate!();
-  return { store, schema, cleanup: async () => void (await db.query(`DROP SCHEMA ${schema} CASCADE`)) };
+  return { store, schema, cleanup: async () => void (await db.query(`DROP SCHEMA "${schema}" CASCADE`)) };
 }
 
 /** Behavior every Postgres-compatible driver must show, beyond the shared contract. */
@@ -81,6 +81,26 @@ function postgresCases(name: string, db: () => Queryable) {
       await cleanup();
     });
 
+    it("ids beyond bigint range are 'not found', never a cast error", async () => {
+      const { store, cleanup } = await freshStore(db());
+      const huge = "9".repeat(30);
+      expect(await store.getNotification(huge)).toBeNull();
+      expect(await store.retryDelivery(huge)).toBe(false);
+      expect(await store.claim({ limit: 1, now: new Date(), leaseMs: 1000, notificationId: huge })).toEqual([]);
+      await store.inboxMarkRead("u", [huge]);
+      await cleanup();
+    });
+
+    it("a reserved word works as the schema name", async () => {
+      const store = postgresStore({ db: db(), schema: "user" });
+      await store.migrate!();
+      const { id } = await store.enqueue({
+        event: "e", payload: {}, priority: "normal", idempotencyKey: `kw-${Date.now()}`, subject: null, deliveries: [],
+      });
+      expect(await store.getNotification(id)).not.toBeNull();
+      await db().query(`DROP SCHEMA "user" CASCADE`);
+    });
+
     it("purge removes old notifications that never had deliveries", async () => {
       const { store, cleanup } = await freshStore(db());
       const { id } = await store.enqueue({
@@ -94,6 +114,11 @@ function postgresCases(name: string, db: () => Queryable) {
 }
 
 describe("postgresStore config", () => {
+  it("never emits CREATE SCHEMA for public (needs CREATE on the database even when it exists)", () => {
+    expect(postgresSchemaSql()).not.toMatch(/CREATE SCHEMA/);
+    expect(postgresSchemaSql({ schema: "herald" })).toMatch(/CREATE SCHEMA IF NOT EXISTS "herald"/);
+  });
+
   it("rejects a schema name that is not a plain identifier", () => {
     const db: Queryable = { query: async () => ({ rows: [] }) };
     expect(() => postgresStore({ db, schema: "x; drop table y" })).toThrow(HeraldError);

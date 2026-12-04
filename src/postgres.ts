@@ -26,7 +26,8 @@ export interface PostgresStoreOptions {
 }
 
 const IDENT = /^[a-z_][a-z0-9_]*$/;
-const DIGITS = /^\d+$/;
+/** A bigint id: at most 18 digits, so `::bigint` can never overflow (it would throw, not return "not found"). */
+const DIGITS = /^\d{1,18}$/;
 const DEFAULT_PAGE = 50;
 const TERMINAL: readonly TerminalStatus[] = ["sent", "dead", "skipped", "cancelled"];
 const SCHEMA_VERSION = 1;
@@ -43,12 +44,16 @@ function checkSchema(schema: string): string {
  * atomically under an advisory lock.
  */
 export function postgresSchemaSql(opts: { schema?: string } = {}): string {
-  const s = checkSchema(opts.schema ?? "public");
+  const name = checkSchema(opts.schema ?? "public");
+  const s = `"${name}"`; // quoted: the regex already excludes quotes, quoting also allows reserved words
+  // CREATE SCHEMA checks CREATE-on-database *before* IF NOT EXISTS, so it would fail for a
+  // least-privilege role even though public exists. Only emit it for a custom schema.
+  const createSchema = name === "public" ? "" : `CREATE SCHEMA IF NOT EXISTS ${s};
+`;
   // Timestamps are timestamptz(3): millisecond precision, exactly what a JS Date holds,
   // so keyset cursors and lease times round-trip without loss.
   return `
-CREATE SCHEMA IF NOT EXISTS ${s};
-
+${createSchema}
 CREATE TABLE IF NOT EXISTS ${s}.herald_schema_version (
   version integer PRIMARY KEY,
   applied_at timestamptz NOT NULL DEFAULT now()
@@ -190,7 +195,8 @@ function decodeCursor(cursor: string): { at: string; id: string } | null {
  */
 export function postgresStore(options: PostgresStoreOptions): Store {
   const { db } = options;
-  const s = checkSchema(options.schema ?? "public");
+  const schema = checkSchema(options.schema ?? "public");
+  const s = `"${schema}"`;
   const N = `${s}.herald_notifications`;
   const D = `${s}.herald_deliveries`;
   const I = `${s}.herald_inbox`;
@@ -211,8 +217,8 @@ export function postgresStore(options: PostgresStoreOptions): Store {
       // (PGlite, Neon), where a multi-statement string is rejected.
       await rows(`DO $herald$
 BEGIN
-  PERFORM pg_advisory_xact_lock(hashtext('herald:${s}'));
-  ${postgresSchemaSql({ schema: s })}
+  PERFORM pg_advisory_xact_lock(hashtext('herald:${schema}'));
+  ${postgresSchemaSql({ schema })}
 END
 $herald$`);
     },
@@ -374,7 +380,9 @@ $herald$`);
            DELETE FROM ${N} n
            WHERE n.created_at < $1::timestamptz
              AND NOT EXISTS (
-               SELECT 1 FROM ${D} d WHERE d.notification_id = n.id AND d.id NOT IN (SELECT id FROM del)
+               SELECT 1 FROM ${D} d
+               WHERE d.notification_id = n.id
+                 AND NOT EXISTS (SELECT 1 FROM del WHERE del.id = d.id) -- anti-join, not NOT IN: scales to huge purges
              )
          )
          SELECT count(*)::int AS n FROM del`,

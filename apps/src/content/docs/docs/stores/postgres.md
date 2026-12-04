@@ -39,7 +39,7 @@ postgresStore({
 
 Pick one:
 
-- **`await store.migrate()`**: creates the schema and tables if they're missing. Safe to run on every deploy, and safe when several instances run it at once (it takes an advisory lock). It needs permission to create tables.
+- **`await store.migrate()`**: creates the tables if they're missing (and the schema, for a custom `schema`). Safe to run on every deploy, and safe when several instances run it at once (it takes an advisory lock).
 - **Your own migrations**: `postgresSchemaSql({ schema })` returns the same DDL as plain, idempotent SQL. Paste it into a Prisma, Drizzle or SQL migration file and never call `migrate()`.
 
 ```ts
@@ -48,6 +48,12 @@ console.log(postgresSchemaSql()); // copy into a migration
 ```
 
 Herald never migrates on its own. Run it deliberately, not on a serverless cold start.
+
+### Permissions
+
+- The role running the DDL needs `CREATE` on the target schema. Since Postgres 15, ordinary roles can't create tables in `public` unless they own it, so on managed databases either run the migration as the owner or give Herald its own schema: `CREATE SCHEMA herald AUTHORIZATION app_role;` then `postgresStore({ db, schema: "herald" })`.
+- For a custom schema that doesn't exist yet, `migrate()` creates it, which needs `CREATE` on the database. Create it yourself (as above) if the app role doesn't have that.
+- At runtime the app role only needs `SELECT`, `INSERT`, `UPDATE` and `DELETE` on the four tables.
 
 ## Tables
 
@@ -60,7 +66,7 @@ Herald never migrates on its own. Run it deliberately, not on a serverless cold 
 
 Ids are `bigint` and appear as strings in Herald's API. Timestamps have millisecond precision, matching JavaScript `Date`.
 
-Payloads and addresses are stored as `jsonb`: a `Date` in a payload comes back as an ISO string. Templates receive the stored payload, so keep payloads JSON-serializable.
+Payloads and addresses are stored as `jsonb`: a `Date` in a payload comes back as an ISO string. Templates receive the stored payload, so keep payloads JSON-serializable. `jsonb` also rejects the NUL character (`\u0000`) in strings.
 
 ## How claiming works
 
@@ -75,7 +81,7 @@ Delivered, dead, skipped and cancelled rows stay until you purge them:
 await store.purge({ olderThan: new Date(Date.now() - 30 * 24 * 3600_000) });
 ```
 
-`purge` never touches pending, retrying or in-flight deliveries, or the inbox.
+`purge` never touches pending, retrying or in-flight deliveries, or the inbox. Each call is one statement, so purge often (daily) to keep each run small rather than letting a year of rows pile up.
 
 ## Clocks
 

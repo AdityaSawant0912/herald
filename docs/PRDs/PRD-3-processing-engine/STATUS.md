@@ -1,6 +1,6 @@
 # PRD 3 — Status
 
-State: **in progress**
+State: **done**
 Last updated: 2026-12-04
 
 ## Checklist
@@ -12,7 +12,7 @@ Last updated: 2026-12-04
 - [x] 5. `process.test.ts`
 - [x] 6. Mutation sanity check
 - [x] 7. Docs pages
-- [ ] 8. Changeset, PR, CI green, release, docs deployed
+- [x] 8. Changeset, PR, CI green, release, docs deployed
 
 ## Decisions made during work
 
@@ -31,5 +31,7 @@ Last updated: 2026-12-04
 None.
 
 ## Log
+
+- 2026-12-04: DONE. PR #16 merged, Version Packages #17 merged, `@useherald/core@0.4.0` live on npm. The first publish was only *staged* (npm required owner approval); a re-run then hit `409 Cannot publish over previously staged version`. Owner approved it on npmjs.com.
 
 - 2026-12-04: PLAN.md drafted and approved. Implementation done locally: 89 tests, typecheck, lint, build, docs-build green.

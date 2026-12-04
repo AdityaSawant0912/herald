@@ -226,9 +226,10 @@ export function memoryStore(options: MemoryStoreOptions = {}): Store {
     },
 
     async inboxAdd(item) {
+      const { data, ...rest } = item;
       const created: InboxItem = {
-        ...out(item),
-        ...(item.data !== undefined && { data: json(item.data) }),
+        ...out(rest),
+        ...(data !== undefined && data !== null && { data: json(data) }), // like a NULL jsonb column
         id: nextId("i"),
         createdAt: clock(),
         readAt: null,
