@@ -3,8 +3,7 @@ export type HeraldErrorCode =
   | "unknown_event"
   | "channel_not_allowed"
   | "invalid_targets"
-  | "missing_template"
-  | "not_implemented";
+  | "missing_template";
 
 /** Every error Herald throws on its own behalf. Channel failures never surface through here. */
 export class HeraldError extends Error {

@@ -5,7 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://useherald.dev', // TODO(Q7): replace with real domain before deploying
+  site: 'https://herald.adityasawant.dev',
   integrations: [
     starlight({
       title: 'Herald',
