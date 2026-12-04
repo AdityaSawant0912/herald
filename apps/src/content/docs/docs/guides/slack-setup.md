@@ -120,8 +120,16 @@ await herald.notify("test.ping", { text: "Hello from Herald" }, {
 The message appears in the channel. If it doesn't, check the delivery's `lastError` (see below), or run the package's live smoke test from a clone of the repo:
 
 ```sh
+# bash / zsh
 SLACK_TOKEN=xoxb-... SLACK_TEST_CHANNEL=C0123456789 pnpm vitest run test/slack.live.test.ts
 ```
+
+```powershell
+# PowerShell
+$env:SLACK_TOKEN="xoxb-..."; $env:SLACK_TEST_CHANNEL="C0123456789"; pnpm vitest run test/slack.live.test.ts
+```
+
+Both tests showing as *skipped* means the variables didn't reach the test: check the syntax for your shell.
 
 ## Troubleshooting
 
