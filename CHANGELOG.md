@@ -1,5 +1,23 @@
 # @useherald/core
 
+## 0.6.0
+
+### Minor Changes
+
+- c5deaf2: In-app channel: `inAppChannel(store)` delivers to an inbox in your own store, and `herald.inbox` now works: `list`, `markRead`, plus new `unreadCount` and `markAllRead`. Inbox items are exactly-once: `Store.inboxAdd` accepts an optional `key`, and the channel passes the delivery's idempotency key, so a retried delivery never shows twice.
+
+  **Postgres schema v2**: adds `herald_inbox.idempotency_key` with a unique index. Run `store.migrate()` after upgrading, or add the current `postgresSchemaSql()` output as a new migration if you manage migrations yourself. Until then, in-app deliveries fail with `column "idempotency_key" does not exist`.
+
+  `SendContext` gains required `notificationId` and `deliveryId` (code that builds a `SendContext` by hand, e.g. adapter tests, must add them). `herald.inbox` methods throw `invalid_targets` for a missing or empty `recipientId`. New `runChannelContract` in `@useherald/core/testing`: the contract every channel adapter must pass.
+
+- b753080: Slack channel and rate-limit-aware retries.
+
+  - New `@useherald/core/slack` entry: `slackChannel({ token })` posts via `chat.postMessage` over the platform `fetch` (no Slack SDK). Message `{ text, blocks?, threadTs? }`; address is a Slack conversation id (`C…` channel or `U…` user DM). Exports `SlackMessage` and `SlackError`.
+  - Slack errors are classified: 429 honors `Retry-After`; transient codes and 5xx retry; every other Slack error (bad token, missing scope, bot not in channel, …) goes `dead` at once with the code in `lastError`.
+  - `ErrorClass.rateLimited`: a rate-limited retry no longer counts toward `maxAttempts`, so a burst of 429s delays deliveries instead of dead-lettering them.
+  - Store contract: `DeliveryResult` `retry` gains `refundAttempt?: boolean`; `recordResult` must then decrement `attempts` (never below 0). Memory and Postgres stores do. Custom Store adapters must implement it to pass the contract suite. No schema change.
+  - Engine: a rate-limited retry with no `retryAfterMs` waits one minute; any `retryAfterMs` is capped at one day.
+
 ## 0.5.0
 
 ### Minor Changes

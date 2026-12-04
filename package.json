@@ -1,6 +1,6 @@
 {
   "name": "@useherald/core",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Storage-agnostic notification handler for Node/TypeScript.",
   "type": "module",
   "sideEffects": false,
