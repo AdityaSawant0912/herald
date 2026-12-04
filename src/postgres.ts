@@ -132,7 +132,11 @@ const iso = (d: Date) => d.toISOString();
 const str = (v: unknown) => String(v);
 const date = (v: unknown): Date => (v instanceof Date ? v : new Date(v as string));
 const dateOrNull = (v: unknown): Date | null => (v === null || v === undefined ? null : date(v));
-/** JSON for a jsonb parameter. `undefined` becomes SQL-side JSON null, like the memory store. */
+/**
+ * JSON for a jsonb parameter. `undefined` becomes SQL-side JSON null, like the memory store.
+ * Bind it as `$n::text::jsonb`, never `$n::jsonb`: drivers that infer the parameter type
+ * (postgres.js) would see jsonb and JSON-encode the string a second time.
+ */
 const jsonParam = (v: unknown) => JSON.stringify(v ?? null);
 
 function delivery(r: Row, prefix = ""): DeliveryRecord {
@@ -239,13 +243,13 @@ $herald$`);
       const inserted = await rows(
         `WITH n AS (
            INSERT INTO ${N} (event, payload, priority, idempotency_key, subject)
-           VALUES ($1, $2::jsonb, $3, $4, $5)
+           VALUES ($1, $2::text::jsonb, $3, $4, $5)
            ON CONFLICT (idempotency_key) DO NOTHING
            RETURNING id
          ), d AS (
            INSERT INTO ${D} (notification_id, channel, address, recipient_id, status)
            SELECT n.id, x.e->>'channel', NULLIF(x.e->'address', 'null'::jsonb), x.e->>'recipient_id', x.e->>'status'
-           FROM n, jsonb_array_elements($6::jsonb) WITH ORDINALITY AS x(e, ord)
+           FROM n, jsonb_array_elements($6::text::jsonb) WITH ORDINALITY AS x(e, ord)
            ORDER BY x.ord
          )
          SELECT id::text AS id FROM n`,
@@ -382,7 +386,7 @@ $herald$`);
         `WITH del AS (
            DELETE FROM ${D}
            WHERE created_at < $1::timestamptz
-             AND status IN (SELECT jsonb_array_elements_text($2::jsonb))
+             AND status IN (SELECT jsonb_array_elements_text($2::text::jsonb))
            RETURNING id
          ), gone AS (
            DELETE FROM ${N} n
@@ -402,7 +406,7 @@ $herald$`);
       const cols = "id::text AS id, recipient_id, notification_id, title, body, data, created_at, read_at";
       const inserted = await rows(
         `INSERT INTO ${I} (recipient_id, notification_id, title, body, data, idempotency_key)
-         VALUES ($1, $2, $3, $4, $5::jsonb, $6)
+         VALUES ($1, $2, $3, $4, $5::text::jsonb, $6)
          ON CONFLICT (idempotency_key) DO NOTHING
          RETURNING ${cols}`,
         [
@@ -451,7 +455,7 @@ $herald$`);
       await rows(
         `UPDATE ${I} SET read_at = now()
          WHERE recipient_id = $1 AND read_at IS NULL
-           AND id IN (SELECT jsonb_array_elements_text($2::jsonb)::bigint)`,
+           AND id IN (SELECT jsonb_array_elements_text($2::text::jsonb)::bigint)`,
         [recipientId, JSON.stringify(valid)],
       );
     },

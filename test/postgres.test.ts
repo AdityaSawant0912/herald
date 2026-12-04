@@ -1,5 +1,6 @@
 import { PGlite } from "@electric-sql/pglite";
 import pg from "pg";
+import postgres from "postgres";
 import { afterAll, describe, expect, it } from "vitest";
 import { createHerald, defineEvent, HeraldError } from "../src/index.js";
 import type { Channel } from "../src/index.js";
@@ -197,4 +198,18 @@ describe.skipIf(!url)("real postgres", () => {
     await Promise.all(Array.from({ length: 5 }, () => postgresStore({ db: pool, schema }).migrate!()));
     await pool.query(`DROP SCHEMA ${schema} CASCADE`);
   });
+});
+
+// ---- Real Postgres via postgres.js (the `postgres` package), through the documented shim ----
+describe.skipIf(!url)("real postgres (postgres.js)", () => {
+  // `prepare: false` is what Supabase's transaction pooler needs; test both.
+  for (const prepare of [true, false]) {
+    const sql = postgres(url!, { max: 10, prepare, onnotice: () => {} });
+    afterAll(() => sql.end());
+    // The shim from docs/stores/postgres.md, verbatim.
+    const db: Queryable = { query: async (text, values) => ({ rows: await sql.unsafe(text, values as never[]) }) };
+
+    runStoreContract({ name: `postgres (postgres.js, prepare: ${prepare})`, create: () => freshStore(db) });
+    postgresCases(`postgres.js, prepare: ${prepare}`, () => db);
+  }
 });
