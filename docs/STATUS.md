@@ -18,7 +18,7 @@ PRD 7 done: `@useherald/core@0.7.0` published. PRD 8 (crm-integration-and-docs) 
 | 5 | in-app-channel | done |
 | 6 | slack-channel | done |
 | 7 | email-channel | done |
-| 8 | crm-integration-and-docs | not started |
+| 8 | crm-integration-and-docs | in progress |
 
 States: `not started` → `planned` (PLAN.md reviewed) → `in progress` → `done`.
 
@@ -57,3 +57,5 @@ Q6 resolved (npmjs.com, `@useherald/core`; needs npm org `@useherald`; trusted p
 - 2026-12-04: 0.6.0 live on npm (owner approved). PRDs 5 and 6 done. PRD 7 implemented; code review fixes applied.
 - 2026-12-04: PR #24 merged (PRD 7); Version Packages #25 pending (0.7.0). Docs polish at owner request (part of PRD 8 scope, ahead of its plan): Guides section (Slack setup, email setup, Next.js + Vercel deploy with production checklist), sidebar order, docs home.
 - 2026-12-04: 0.7.0 live, docs polish (#26) deployed. PRD 7 done. Slack guide manifest fixed: `users:read.email` needs `users:read` (owner report).
+- 2026-12-04: PR #27 merged (manifest fix, PRD 7 done, PRD 6 live smoke test passed). PRD 8 PLAN.md drafted.
+- 2026-12-04: PRD 8 D1, D2 approved and implemented: postgres.js support (jsonb double-encoding fix, patch), contract suite on postgres.js, existing-app guide, Supabase notes.

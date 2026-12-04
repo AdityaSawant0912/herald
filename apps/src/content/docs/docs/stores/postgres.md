@@ -22,11 +22,37 @@ Herald doesn't depend on any Postgres driver. `db` is anything with a `pg`-style
 | `pg` `Pool` or `Client` | yes |
 | Neon serverless `Pool` (`@neondatabase/serverless`) | yes |
 | PGlite | yes |
+| postgres.js (`postgres`), alone or under Drizzle | yes, through a one-line shim: see [below](#postgresjs) |
 | Neon `neon()` HTTP function | no: it returns a plain array. Use Neon's `Pool`. |
 
 You own the pool: Herald never opens or closes connections. Every store method is a single SQL statement, so it works over pooled and serverless connections without transactions.
 
 Requires **Postgres 15 or newer**.
+
+## postgres.js
+
+[postgres.js](https://github.com/porsager/postgres) returns rows as an array instead of `{ rows }`. Wrap it in one line and reuse the app's existing client:
+
+```ts
+import postgres from "postgres";
+import { postgresStore } from "@useherald/core/postgres";
+
+const sql = postgres(process.env.DATABASE_URL!);
+const store = postgresStore({
+  db: { query: async (text, values) => ({ rows: await sql.unsafe(text, values as never[]) }) },
+});
+```
+
+Using Drizzle over postgres.js? Pass the same `sql` client you gave `drizzle(sql)`. Herald's Store contract suite runs through this exact shim in CI, with `prepare` on and off. It needs `@useherald/core` 0.7.1 or newer: earlier versions stored payloads double-encoded under postgres.js.
+
+## Supabase
+
+Supabase's database is plain Postgres; any driver above works. Two things to get right:
+
+- **Use your own schema, not `public`.** Supabase's REST API (PostgREST) exposes `public` to the `anon` key, and new tables there get grants for it. Herald tables in `public` would hold notification payloads readable over the REST API unless you add RLS. Put them in a schema that isn't in the exposed list: `postgresStore({ db, schema: "herald" })`.
+- **Transaction pooler (port 6543) needs `prepare: false`.** Supavisor in transaction mode can't keep prepared statements across transactions, and the failure shows up at query time, not at connect. `postgres(url, { prepare: false })`, or the session pooler / direct connection (port 5432) for long-running servers.
+
+`migrate()` is a single statement with a transaction-scoped lock, so it works over any of these connections.
 
 ## Options
 

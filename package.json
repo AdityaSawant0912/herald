@@ -57,6 +57,7 @@
     "@types/pg": "^8.23.1",
     "eslint": "^9.38.0",
     "pg": "^8.23.1",
+    "postgres": "^4.2.0",
     "tsup": "^8.5.0",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.46.2",
