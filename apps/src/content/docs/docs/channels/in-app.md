@@ -64,7 +64,8 @@ export async function POST(req: Request) {
   const user = await requireUser(req);
   const body = await req.json();
   if (body.all) await herald.inbox.markAllRead(user.id);
-  else await herald.inbox.markRead(user.id, body.ids);
+  else if (Array.isArray(body.ids)) await herald.inbox.markRead(user.id, body.ids.map(String));
+  else return new Response(null, { status: 400 });
   return new Response(null, { status: 204 });
 }
 ```

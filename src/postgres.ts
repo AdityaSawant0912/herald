@@ -414,8 +414,12 @@ $herald$`);
       );
       if (inserted[0]) return inboxItem(inserted[0]);
       // Key already used. Separate statement for the same snapshot reason as enqueue.
-      const [existing] = await rows(`SELECT ${cols} FROM ${I} WHERE idempotency_key = $1`, [item.key]);
-      if (!existing) throw new Error(`inboxAdd: key "${item.key}" conflicted but no row was found`);
+      // Scoped to the recipient: never hand back someone else's item.
+      const [existing] = await rows(`SELECT ${cols} FROM ${I} WHERE idempotency_key = $1 AND recipient_id = $2`, [
+        item.key,
+        item.recipientId,
+      ]);
+      if (!existing) throw new Error(`inboxAdd: key "${item.key}" is already used by another recipient`);
       return inboxItem(existing);
     },
 

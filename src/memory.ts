@@ -229,7 +229,11 @@ export function memoryStore(options: MemoryStoreOptions = {}): Store {
     async inboxAdd(item) {
       const { data, key, ...rest } = item;
       const existing = key !== undefined ? inbox.get(inboxByKey.get(key) ?? "") : undefined;
-      if (existing) return out(existing);
+      if (existing) {
+        if (existing.recipientId !== item.recipientId)
+          throw new Error(`inboxAdd: key "${key}" is already used by another recipient`);
+        return out(existing);
+      }
       const created: InboxItem = {
         ...out(rest),
         ...(data !== undefined && data !== null && { data: json(data) }), // like a NULL jsonb column

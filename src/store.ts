@@ -170,8 +170,10 @@ export interface Store {
 
   /**
    * Add an inbox item. With `key`, idempotent: if an item with that key exists,
-   * return it and create nothing (the in-app channel passes the delivery's
-   * idempotency key, so a retried delivery never shows twice).
+   * for the same recipient, return it and create nothing (the in-app channel
+   * passes the delivery's idempotency key, so a retried delivery never shows
+   * twice). A key already used by another recipient is an error: it must never
+   * hand back someone else's item.
    */
   inboxAdd(item: Omit<InboxItem, "id" | "createdAt" | "readAt"> & { key?: string }): Promise<InboxItem>;
   inboxList(q: InboxQuery): Promise<InboxPage>;

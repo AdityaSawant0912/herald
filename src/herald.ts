@@ -58,6 +58,13 @@ export interface Herald<Ev extends Record<string, AnyEventDef>> {
   };
 }
 
+/** A missing session id (`user?.id`) must fail loudly, not read as an empty inbox. */
+function who(recipientId: unknown): string {
+  if (typeof recipientId !== "string" || recipientId === "")
+    throw new HeraldError("invalid_targets", "inbox: recipientId must be a non-empty string");
+  return recipientId;
+}
+
 export const defaultRetry: RetryPolicy = {
   maxAttempts: 5,
   baseMs: 30_000,
@@ -180,10 +187,10 @@ export function createHerald<
       return runProcess(engine, opts);
     },
     inbox: {
-      list: (q) => config.store.inboxList(q),
-      markRead: (recipientId, ids) => config.store.inboxMarkRead(recipientId, ids),
-      unreadCount: (recipientId) => config.store.inboxUnreadCount(recipientId),
-      markAllRead: (recipientId) => config.store.inboxMarkAllRead(recipientId),
+      list: async (q) => config.store.inboxList({ ...q, recipientId: who(q?.recipientId) }),
+      markRead: async (recipientId, ids) => config.store.inboxMarkRead(who(recipientId), ids),
+      unreadCount: async (recipientId) => config.store.inboxUnreadCount(who(recipientId)),
+      markAllRead: async (recipientId) => config.store.inboxMarkAllRead(who(recipientId)),
     },
   };
 }

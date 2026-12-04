@@ -494,6 +494,13 @@ export function runStoreContract({ name, create }: StoreContractOptions): void {
         expect(await store.inboxUnreadCount("u1")).toBe(4);
       });
 
+      it("inboxAdd rejects a key already used by another recipient, never returning their item", async () => {
+        const base = { notificationId: "n1", title: "private to u1", body: "b" };
+        await store.inboxAdd({ ...base, recipientId: "u1", key: "shared" });
+        await expect(store.inboxAdd({ ...base, recipientId: "u2", key: "shared" })).rejects.toThrow();
+        expect(await store.inboxUnreadCount("u2")).toBe(0);
+      });
+
       const add = (recipientId: string, title = "t") =>
         store.inboxAdd({ recipientId, notificationId: "n1", title, body: "b" });
 
@@ -620,9 +627,10 @@ export function runChannelContract<M, A>({ name, create }: ChannelContractOption
     it("classifyError never throws and always returns a valid ErrorClass", () => {
       for (const err of ODD_ERRORS) {
         const cls = h.channel.classifyError(err);
-        expect(cls.retryable, `retryable for ${String(err)}`).toBeTypeOf("boolean");
+        const label = JSON.stringify(err) ?? String(err);
+        expect(cls.retryable, `retryable for ${label}`).toBeTypeOf("boolean");
         if (cls.retryAfterMs !== undefined) {
-          expect(Number.isFinite(cls.retryAfterMs), `retryAfterMs for ${String(err)}`).toBe(true);
+          expect(Number.isFinite(cls.retryAfterMs), `retryAfterMs for ${label}`).toBe(true);
           expect(cls.retryAfterMs).toBeGreaterThanOrEqual(0);
         }
       }

@@ -1,6 +1,6 @@
 import { PGlite } from "@electric-sql/pglite";
 import { afterAll, describe, expect, it } from "vitest";
-import { createHerald, defineEvent, inAppChannel } from "../src/index.js";
+import { createHerald, defineEvent, HeraldError, inAppChannel } from "../src/index.js";
 import type { Store } from "../src/index.js";
 import { memoryStore } from "../src/memory.js";
 import { postgresStore } from "../src/postgres.js";
@@ -113,6 +113,22 @@ describe("in-app end to end", () => {
     t += 61_000; // lease expired: the next run re-sends the same delivery
     expect(await herald.processPending()).toMatchObject({ claimed: 1, sent: 1 });
     expect(await herald.inbox.unreadCount("u1")).toBe(1);
+  });
+
+  it("herald.inbox rejects a missing recipientId instead of reading an empty inbox", async () => {
+    const herald = setup(memoryStore());
+    const noSession = undefined as unknown as string;
+    await expect(herald.inbox.list({ recipientId: noSession })).rejects.toMatchObject({ code: "invalid_targets" });
+    await expect(herald.inbox.unreadCount("")).rejects.toMatchObject({ code: "invalid_targets" });
+    await expect(herald.inbox.markAllRead(noSession)).rejects.toMatchObject({ code: "invalid_targets" });
+    await expect(herald.inbox.markRead(noSession, [])).rejects.toMatchObject({ code: "invalid_targets" });
+  });
+
+  it("only a bad address is permanent; other HeraldErrors (store trouble) are retried", () => {
+    const ch = inAppChannel(memoryStore());
+    expect(ch.classifyError(new HeraldError("invalid_targets", "x")).retryable).toBe(false);
+    expect(ch.classifyError(new HeraldError("invalid_config", "x")).retryable).toBe(true);
+    expect(ch.classifyError(new Error("db down")).retryable).toBe(true);
   });
 
   it("an address that isn't a recipient id goes dead without retrying", async () => {

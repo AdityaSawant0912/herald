@@ -36,6 +36,8 @@ export function inAppChannel(store: Store): Channel<InAppMessage, string> {
       return { providerId: item.id };
     },
     // A bad address never fixes itself; anything else is a store error: retry.
-    classifyError: (err) => ({ retryable: !(err instanceof HeraldError) }),
+    classifyError: (err) => ({
+      retryable: !(err instanceof HeraldError && err.code === "invalid_targets"),
+    }),
   };
 }

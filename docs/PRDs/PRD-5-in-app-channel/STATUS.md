@@ -24,6 +24,7 @@ Last updated: 2026-12-04
 - `inAppChannel` validates the address (non-empty string) and throws `HeraldError("invalid_targets")`, which its `classifyError` marks permanent: a bad address goes `dead` at once instead of burning retries.
 - Postgres schema v2 keeps one idempotent script: v1 DDL unchanged, then `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` + `CREATE UNIQUE INDEX IF NOT EXISTS`, and records version 2. Fresh databases get only version 2; upgraded ones show 1 and 2.
 - Upgrade test simulates v1 by dropping the v2 column and index from a migrated schema, inserting a row, and migrating again.
+- Review fixes (caveman review on #21): inbox `key` lookups are scoped to the recipient, and a key already used by another recipient is an error (never returns someone else's item); in-app `classifyError` treats only `invalid_targets` as permanent; `herald.inbox` throws `invalid_targets` for a missing/empty `recipientId`; changeset notes the required `SendContext` fields; docs example validates `ids`; contract failure labels use JSON. Each fix mutation-checked. Same-store check between `inAppChannel(store)` and `createHerald` stays docs-only.
 - Mutation check: removing key dedupe in the memory store (3 failures), ignoring the key in Postgres (3), the in-app channel not passing the key (3), a `classifyError` that throws on `undefined` (2), and the engine passing a wrong `notificationId` (1) are all caught.
 
 ## Blockers

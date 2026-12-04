@@ -11,7 +11,7 @@ herald.inbox.markAllRead(recipientId: string): Promise<number>
 ```
 
 :::caution
-Take `recipientId` from your authenticated session, never from the request. Herald trusts whatever id you pass.
+Take `recipientId` from your authenticated session, never from the request. Herald trusts whatever id you pass. A missing or empty `recipientId` (say, `user?.id` with no session) throws `invalid_targets` rather than reading as an empty inbox.
 :::
 
 ## list
