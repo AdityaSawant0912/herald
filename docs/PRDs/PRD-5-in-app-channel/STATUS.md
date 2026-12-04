@@ -1,6 +1,6 @@
 # PRD 5 — Status
 
-State: **in progress**
+State: **done**
 Last updated: 2026-12-04
 
 ## Checklist
@@ -14,7 +14,7 @@ Last updated: 2026-12-04
 - [x] 7. End-to-end test incl. retry-after-write = one item
 - [x] 8. Mutation check
 - [x] 9. Docs pages
-- [ ] 10. Changeset, PR, CI green, release, docs deployed
+- [x] 10. Changeset, PR, CI green, release, docs deployed
 
 ## Decisions made during work
 
@@ -33,5 +33,6 @@ None.
 
 ## Log
 
+- 2026-12-04: Done. PR #21 merged; released as `0.6.0` together with PRD 6 (Version Packages #22); docs deployed by Vercel from `main`.
 - 2026-12-04: Implementation done locally: 151 tests (PGlite + memory), typecheck, lint, build, docs-build green.
 - 2026-12-04: PLAN.md drafted and approved. Implementation started.

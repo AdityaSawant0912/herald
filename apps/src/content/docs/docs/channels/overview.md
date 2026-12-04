@@ -9,7 +9,7 @@ A channel delivers one kind of message. Every channel implements the same [`Chan
 |---|---|---|
 | [In-app](/docs/channels/in-app/) | `inAppChannel` from `@useherald/core` | available |
 | [Slack](/docs/channels/slack/) | `slackChannel` from `@useherald/core/slack` | available |
-| Email | `@useherald/core/email` | next release |
+| [Email](/docs/channels/email/) | `emailChannel` from `@useherald/core/email` | available |
 
 ## Plugging channels in
 

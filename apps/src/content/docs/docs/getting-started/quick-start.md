@@ -4,7 +4,7 @@ description: Configure Herald with events, channels and a store.
 ---
 
 :::caution
-Herald is pre-release. The [in-app](/docs/channels/in-app/) and [Slack](/docs/channels/slack/) channels and the [Postgres store](/docs/stores/postgres/) are available; the email channel arrives in the next release. Bring your own `Channel` meanwhile.
+Herald is pre-release. The [in-app](/docs/channels/in-app/), [Slack](/docs/channels/slack/) and [email](/docs/channels/email/) channels and the [Postgres store](/docs/stores/postgres/) are available. Any other channel is a small object you write.
 :::
 
 ```ts
