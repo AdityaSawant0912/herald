@@ -18,6 +18,10 @@
       "types": "./dist/memory.d.ts",
       "import": "./dist/memory.js"
     },
+    "./postgres": {
+      "types": "./dist/postgres.d.ts",
+      "import": "./dist/postgres.js"
+    },
     "./testing": {
       "types": "./dist/testing.d.ts",
       "import": "./dist/testing.js"
@@ -40,8 +44,11 @@
   },
   "devDependencies": {
     "@changesets/cli": "^2.29.7",
+    "@electric-sql/pglite": "^0.6.1",
     "@types/node": "^24.0.0",
+    "@types/pg": "^8.23.1",
     "eslint": "^9.38.0",
+    "pg": "^8.23.1",
     "tsup": "^8.5.0",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.46.2",

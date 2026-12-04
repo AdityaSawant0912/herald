@@ -109,6 +109,45 @@ export function runStoreContract({ name, create }: StoreContractOptions): void {
         expect(await store.claim({ limit: 10, now: new Date(), leaseMs: 1000 })).toEqual([]);
       });
 
+      it("stores payload and address as JSON: Dates become strings, undefined becomes null", async () => {
+        const at = new Date("2026-01-02T03:04:05.678Z");
+        const { id } = await store.enqueue({
+          event: "e",
+          payload: { at, list: [1, "two"], nested: { ok: true } },
+          priority: "normal",
+          idempotencyKey: `json-${++keySeq}`,
+          subject: null,
+          deliveries: [{ channel: "slack", address: { at, ch: "C1" }, recipientId: "u1", status: "pending" }],
+        });
+        const got = (await store.getNotification(id))!;
+        expect(got.notification.payload).toEqual({ at: at.toISOString(), list: [1, "two"], nested: { ok: true } });
+        expect(got.deliveries[0]!.address).toEqual({ at: at.toISOString(), ch: "C1" });
+
+        const v = await store.enqueue({
+          event: "e",
+          payload: undefined,
+          priority: "normal",
+          idempotencyKey: `json-${++keySeq}`,
+          subject: null,
+          deliveries: [],
+        });
+        expect((await store.getNotification(v.id))!.notification.payload).toBeNull();
+
+        const s = await store.enqueue({
+          event: "e",
+          payload: "just a string",
+          priority: "normal",
+          idempotencyKey: `json-${++keySeq}`,
+          subject: null,
+          deliveries: [],
+        });
+        expect((await store.getNotification(s.id))!.notification.payload).toBe("just a string");
+
+        const item = await store.inboxAdd({ recipientId: "u1", notificationId: id, title: "t", body: "b", data: { at } });
+        expect(item.data).toEqual({ at: at.toISOString() });
+        expect((await store.inboxList({ recipientId: "u1" })).items[0]!.data).toEqual({ at: at.toISOString() });
+      });
+
       it("getNotification returns null for an unknown id", async () => {
         expect(await store.getNotification("does-not-exist")).toBeNull();
       });
@@ -389,6 +428,14 @@ export function runStoreContract({ name, create }: StoreContractOptions): void {
         expect(n).toBe(doneIds.length);
         expect(await store.getNotification(live.id)).not.toBeNull();
         expect((await store.getNotification(live.id))!.deliveries).toHaveLength(1);
+      });
+
+      it("keeps a notification with no deliveries until it is older than the cutoff", async () => {
+        const { id } = await enqueue(store, { deliveries: [] });
+        await store.purge({ olderThan: new Date(Date.now() - 3_600_000) });
+        expect(await store.getNotification(id)).not.toBeNull();
+        await store.purge({ olderThan: future() });
+        expect(await store.getNotification(id)).toBeNull();
       });
 
       it("never deletes pending, retry or sending rows", async () => {

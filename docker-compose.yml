@@ -1,0 +1,12 @@
+# Local Postgres for the Postgres store tests:
+#   docker compose up -d
+#   HERALD_TEST_POSTGRES_URL=postgres://herald:herald@localhost:5432/herald pnpm test
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: herald
+      POSTGRES_PASSWORD: herald
+      POSTGRES_DB: herald
+    ports:
+      - "5432:5432"

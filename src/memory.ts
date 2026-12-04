@@ -66,6 +66,9 @@ export function memoryStore(options: MemoryStoreOptions = {}): Store {
   const inbox = new Map<string, InboxItem>();
 
   const out = <T>(v: T): T => structuredClone(v);
+  // Stored values go through JSON, as with a SQL store's jsonb: a Date comes back as a string,
+  // undefined as null. Keeps tests honest about what production returns.
+  const json = (v: unknown): unknown => (v === undefined ? null : JSON.parse(JSON.stringify(v)));
 
   const claimedView = (d: DeliveryRecord): ClaimedDelivery => {
     const notification = notifications.get(d.notificationId) as NotificationRecord;
@@ -82,7 +85,7 @@ export function memoryStore(options: MemoryStoreOptions = {}): Store {
       notifications.set(id, {
         id,
         event: n.event,
-        payload: out(n.payload),
+        payload: json(n.payload),
         priority: n.priority,
         idempotencyKey: n.idempotencyKey,
         subject: n.subject,
@@ -96,7 +99,7 @@ export function memoryStore(options: MemoryStoreOptions = {}): Store {
           id: did,
           notificationId: id,
           channel: d.channel,
-          address: out(d.address),
+          address: json(d.address),
           ...(d.recipientId !== undefined && { recipientId: d.recipientId }),
           status: d.status,
           attempts: 0,
@@ -223,7 +226,13 @@ export function memoryStore(options: MemoryStoreOptions = {}): Store {
     },
 
     async inboxAdd(item) {
-      const created: InboxItem = { ...out(item), id: nextId("i"), createdAt: clock(), readAt: null };
+      const created: InboxItem = {
+        ...out(item),
+        ...(item.data !== undefined && { data: json(item.data) }),
+        id: nextId("i"),
+        createdAt: clock(),
+        readAt: null,
+      };
       inbox.set(created.id, created);
       return out(created);
     },

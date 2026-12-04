@@ -11,6 +11,23 @@ jobs:
     strategy:
       matrix:
         node: [22, 24]
+    services:
+      postgres:
+        # Oldest supported major (14 reached end of life 2026-11-12).
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: herald
+          POSTGRES_PASSWORD: herald
+          POSTGRES_DB: herald
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U herald"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      HERALD_TEST_POSTGRES_URL: postgres://herald:herald@localhost:5432/herald
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

@@ -36,7 +36,10 @@ The suite asserts behavior, never id formats: ids are opaque.
 
 ## Hints for SQL stores
 
-- `claim`: a single `UPDATE ... WHERE id IN (SELECT ... FOR UPDATE SKIP LOCKED LIMIT n) RETURNING *` gives you the lease and the no-overlap guarantee in one statement.
+The [Postgres store](/docs/stores/postgres/) (`src/postgres.ts`) is the reference SQL implementation. The parts that are easy to get wrong:
+
+- `claim`: two locked subqueries, one for due `pending`/`retry` rows and one for expired leases, each `ORDER BY ... LIMIT n FOR UPDATE SKIP LOCKED`, feeding one `UPDATE ... RETURNING`. `FOR UPDATE` isn't allowed with `UNION`, and an `OR` across the two cases defeats partial indexes.
+- `enqueue`: `INSERT ... ON CONFLICT (idempotency_key) DO NOTHING`. When it inserts nothing, read the existing id in a **second** statement: under a concurrent insert the conflicting row isn't visible in the first statement's snapshot.
 - `recordResult`: `WHERE id = $1 AND status = 'sending'`.
-- Pagination: `WHERE (created_at, id) < ($1, $2) ORDER BY created_at DESC, id DESC`.
-- Index `(status, next_attempt_at)`, `subject`, and `(recipient_id, created_at)`.
+- `purge` in one statement: every part of a data-modifying CTE sees the same snapshot, so exclude the deliveries you just deleted explicitly when looking for empty notifications.
+- Pagination: `WHERE (created_at, id) < ($1, $2) ORDER BY created_at DESC, id DESC`. Store timestamps at the precision your cursor carries (millisecond for a JS `Date`), or pages will skip or repeat rows.

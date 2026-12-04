@@ -27,4 +27,4 @@ Herald stays unaware of what a subject means.
 
 `cancel` only touches `pending` and `retry` deliveries. A `sending` delivery is already out the door. Cancelled rows get their own `cancelled` status, so you can tell "we stopped it" from "no address" (`skipped`). `recordResult` only applies to a row still `sending`, so a late result from a worker can't bring a cancelled row back.
 
-Herald ships adapters per database type. v1 targets Postgres first, where `claim` uses `FOR UPDATE SKIP LOCKED`. Writing your own adapter means implementing this one interface.
+Herald ships adapters per database type: the [Postgres store](/docs/stores/postgres/) for production and the [in-memory store](/docs/stores/memory/) for tests. Writing your own adapter means implementing this one interface and passing the [contract suite](/docs/stores/writing-an-adapter/).
