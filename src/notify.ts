@@ -16,6 +16,8 @@ export interface NotifyDeps {
   resolvePreferences?: ResolvePreferences;
   resolveAddress?: ResolveAddress;
   logger?: Logger;
+  /** Sends one notification's deliveries now (`targets.inline`). */
+  sendInline?: (notificationId: string) => Promise<unknown>;
 }
 
 const isRaw = (t: RecipientRef | RawTarget): t is RawTarget => "channel" in t;
@@ -100,5 +102,18 @@ export async function notify(
   });
 
   deps.logger?.debug("notification queued", { id, event, created });
+
+  // A duplicate key was already queued (and maybe sent): never send it twice.
+  if (targets.inline && created && deps.sendInline) {
+    try {
+      await deps.sendInline(id);
+    } catch (err) {
+      // Queued durably already; processPending() picks it up. Never surface to the caller.
+      deps.logger?.error("inline send failed; left for processPending()", {
+        id,
+        error: err instanceof Error ? err.message : String(err),
+      });
+    }
+  }
   return id;
 }

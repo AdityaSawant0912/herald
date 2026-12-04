@@ -109,9 +109,10 @@ export function memoryStore(options: MemoryStoreOptions = {}): Store {
       return { id, created: true };
     },
 
-    async claim({ limit, now, leaseMs }) {
+    async claim({ limit, now, leaseMs, notificationId }) {
       const due = [...deliveries.values()]
         .filter((d) => {
+          if (notificationId !== undefined && d.notificationId !== notificationId) return false;
           if (d.status === "pending" || d.status === "retry")
             return d.nextAttemptAt === null || d.nextAttemptAt <= now;
           return d.status === "sending" && d.leaseUntil !== null && d.leaseUntil <= now;

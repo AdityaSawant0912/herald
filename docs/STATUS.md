@@ -1,10 +1,10 @@
 # Herald — Project Status
 
-Last updated: 2026-12-01
+Last updated: 2026-12-04
 
 ## Current
 
-Next: PRD 3 (processing-engine). PRD 2 done: `@useherald/core@0.3.0` published. PRD 1 done: `@useherald/core@0.1.0` published. PRD 0 done: `@useherald/core@0.0.1` published.
+Next: PRD 3 (processing-engine), in progress. PRD 2 done: `@useherald/core@0.3.0` published. PRD 1 done: `@useherald/core@0.1.0` published. PRD 0 done: `@useherald/core@0.0.1` published.
 
 ## PRDs
 
@@ -13,7 +13,7 @@ Next: PRD 3 (processing-engine). PRD 2 done: `@useherald/core@0.3.0` published. 
 | 0 | repo-setup | done |
 | 1 | core-contracts | done |
 | 2 | enqueue-and-memory-store | done |
-| 3 | processing-engine | not started |
+| 3 | processing-engine | in progress |
 | 4 | postgres-store | not started |
 | 5 | in-app-channel | not started |
 | 6 | slack-channel | not started |
@@ -24,7 +24,7 @@ States: `not started` → `planned` (PLAN.md reviewed) → `in progress` → `do
 
 ## Open questions
 
-Q6 resolved (npmjs.com, `@useherald/core`; needs npm org `@useherald`; trusted publishing, no token). Q5 default applied (single package). Q2, Q4 unresolved; Q1 at-least-once and Q3 plain TS decided; Q7 answered (Vercel). See `PLAN.md`. Defaults apply until answered.
+Q6 resolved (npmjs.com, `@useherald/core`; needs npm org `@useherald`; trusted publishing, no token). Q5 default applied (single package). Q2 defaulted to later (2026-12-04); Q4 unresolved; Q1 at-least-once and Q3 plain TS decided; Q7 answered (Vercel). See `PLAN.md`. Defaults apply until answered.
 
 ## Log
 
@@ -43,3 +43,5 @@ Q6 resolved (npmjs.com, `@useherald/core`; needs npm org `@useherald`; trusted p
 - 2026-12-01: `RELEASE_TOKEN` rotated and set. PRD 2 PLAN.md drafted.
 - 2026-12-01: PRD 2 design approved (defaults). Implementation started.
 - 2026-12-01: PRD 2 done, 0.3.0 published. `RELEASE_TOKEN` confirmed working.
+- 2026-12-04: PRD 3 PLAN.md drafted. Q2 (digests) defaulted to later.
+- 2026-12-04: PRD 3 plan approved (defaults). Implementation started.

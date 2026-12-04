@@ -3,7 +3,7 @@ title: Sending a notification
 description: What notify() does with targets, preferences, addresses and idempotency.
 ---
 
-`notify(event, payload, targets)` validates the call, works out exactly which deliveries should exist, saves them durably, and returns the notification id. It does not send anything. Sending happens when `processPending()` runs.
+`notify(event, payload, targets)` validates the call, works out exactly which deliveries should exist, saves them durably, and returns the notification id. It does not send anything unless you pass `inline: true`. Sending happens when [`processPending()`](/docs/concepts/processing/) runs.
 
 ```ts
 const id = await herald.notify(

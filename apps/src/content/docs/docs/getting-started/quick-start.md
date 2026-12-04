@@ -4,7 +4,7 @@ description: Configure Herald with events, channels and a store.
 ---
 
 :::caution
-Herald is pre-release. `notify()` queues notifications durably, but nothing is delivered yet: `processPending()` and `inbox` throw `not_implemented` until the next releases.
+Herald is pre-release. First-party Slack, email and in-app channels and the Postgres store arrive in the next releases; `inbox` throws `not_implemented` until then. Bring your own `Channel` meanwhile.
 :::
 
 ```ts
@@ -34,6 +34,27 @@ await herald.notify(
 );
 ```
 
+Then deliver what is due. You schedule this: an interval, a cron route, or a queue trigger.
+
+```ts
+await herald.processPending(); // { claimed, sent, retried, dead }
+```
+
+A channel is any object with `send` and `classifyError`. A console channel for local development:
+
+```ts
+import type { Channel } from "@useherald/core";
+
+const slack: Channel<{ text: string }, string> = {
+  name: "slack",
+  async send(message, to) {
+    console.log(`[slack → ${to}] ${message.text}`);
+    return {};
+  },
+  classifyError: () => ({ retryable: true }),
+};
+```
+
 The payload, channel names and template return types are all checked at compile time. The optional `subject` tags what the notification is about, so you can later [cancel](/docs/api/store/) or list everything for `lead:42`. A missing template throws when `createHerald` runs, not when a notification is sent.
 
-Next: [Sending a notification](/docs/concepts/notifying/), [Events](/docs/concepts/events/), [Channels](/docs/concepts/channels/), [Stores](/docs/concepts/stores/).
+Next: [Sending a notification](/docs/concepts/notifying/), [Processing and scheduling](/docs/concepts/processing/), [Events](/docs/concepts/events/), [Channels](/docs/concepts/channels/), [Stores](/docs/concepts/stores/).

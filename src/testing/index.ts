@@ -170,6 +170,18 @@ export function runStoreContract({ name, create }: StoreContractOptions): void {
         expect(claimed[0]!.attempts).toBe(2);
       });
 
+      it("notificationId restricts the claim to that notification's due deliveries", async () => {
+        const a = await enqueue(store, { deliveries: [{ channel: "a" }, { channel: "b" }] });
+        const b = await enqueue(store);
+        const now = new Date();
+        const claimed = await store.claim({ limit: 10, now, leaseMs: 1000, notificationId: a.id });
+        expect(sorted(claimed.map((d) => d.id))).toEqual(sorted(a.deliveryIds));
+        expect(await store.claim({ limit: 10, now, leaseMs: 1000, notificationId: a.id })).toEqual([]);
+        expect(await store.claim({ limit: 10, now, leaseMs: 1000, notificationId: "unknown" })).toEqual([]);
+        const rest = await store.claim({ limit: 10, now, leaseMs: 1000 });
+        expect(rest.map((d) => d.id)).toEqual(b.deliveryIds);
+      });
+
       it("never claims sent, dead or cancelled rows", async () => {
         await enqueue(store, { subject: "gone" });
         expect(await store.cancel({ subject: "gone" })).toBe(1);

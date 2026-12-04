@@ -20,6 +20,8 @@ If `send` throws, Herald calls `classifyError` on the error:
 - `retryable: true` schedules a retry with backoff. A `retryAfterMs` (say, from a Slack 429 `Retry-After`) overrides the backoff.
 - `retryable: false` marks the delivery `dead` immediately.
 
+Full table in [Retries and errors](/docs/concepts/retries/).
+
 Adapters own this because only they know what their provider's errors mean. The method is required, so no adapter can forget it.
 
 ## Messages and templates
@@ -28,7 +30,7 @@ Adapters own this because only they know what their provider's errors mean. The 
 
 ## The send context
 
-`ctx.idempotencyKey` is stable across retries of the same delivery. Pass it to providers that deduplicate. `ctx.attempt` is 1-based. `ctx.signal` aborts when the processing time budget runs out.
+`ctx.idempotencyKey` is stable across retries of the same delivery. Pass it to providers that deduplicate. `ctx.attempt` is 1-based. `ctx.signal` aborts after `sendTimeoutMs` (default 15 s); pass it to `fetch` or your SDK. A send that times out is retried, so the idempotency key matters there too.
 
 ## Failing independently
 
