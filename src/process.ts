@@ -1,0 +1,194 @@
+import type { Channel } from "./channel.js";
+import type { AnyEventDef, ChannelMap } from "./events.js";
+import type { ClaimedDelivery, DeliveryResult, Store } from "./store.js";
+import type {
+  DeliveryInfo,
+  Hooks,
+  Logger,
+  ProcessOptions,
+  ProcessSummary,
+  RetryPolicy,
+} from "./types.js";
+
+export interface EngineDeps {
+  store: Store;
+  channels: ChannelMap;
+  events: Record<string, AnyEventDef>;
+  hooks?: Hooks;
+  logger?: Logger;
+  retry: RetryPolicy;
+  now: () => Date;
+  leaseMs: number;
+  sendTimeoutMs: number;
+  /** Injectable for deterministic jitter in tests. */
+  random?: () => number;
+}
+
+export const PROCESS_DEFAULTS = { batchSize: 50, budgetMs: 20_000, concurrency: 10 } as const;
+
+const MAX_ERROR = 1_000;
+
+const errorText = (err: unknown): string =>
+  (err instanceof Error ? err.message : String(err)).slice(0, MAX_ERROR);
+
+/**
+ * Delay before retry number `attempt + 1`. Exponential, capped, with equal
+ * jitter (half fixed, half random) so it never collapses to zero.
+ */
+export function backoffMs(attempt: number, policy: RetryPolicy, random = Math.random): number {
+  const delay = Math.min(policy.maxMs, policy.baseMs * 2 ** (attempt - 1));
+  return policy.jitter ? delay / 2 + random() * (delay / 2) : delay;
+}
+
+type Outcome = "sent" | "retried" | "dead" | "unrecorded";
+
+/** Render and send one claimed row. Returns the result to record plus the raw error, if any. */
+async function attempt(
+  deps: EngineDeps,
+  row: ClaimedDelivery,
+): Promise<{ result: DeliveryResult; error?: unknown }> {
+  const n = row.notification;
+  const def = deps.events[n.event];
+  if (!def) return { result: { status: "dead", error: `unknown event "${n.event}"` } };
+
+  const channel = deps.channels[row.channel] as Channel | undefined;
+  const template = (def.templates as Record<string, ((p: unknown) => unknown) | undefined>)[row.channel];
+  if (!channel || !template)
+    return { result: { status: "dead", error: `unknown channel "${row.channel}" for event "${n.event}"` } };
+
+  let message: unknown;
+  try {
+    message = template(n.payload);
+  } catch (error) {
+    // Same payload + same code fails every time: retrying only burns budget.
+    return { result: { status: "dead", error: `template failed: ${errorText(error)}` }, error };
+  }
+
+  const signal = AbortSignal.timeout(deps.sendTimeoutMs);
+  try {
+    const res = await channel.send(message, row.address, {
+      idempotencyKey: `${n.idempotencyKey}:${row.id}`,
+      attempt: row.attempts,
+      signal,
+    });
+    return { result: { status: "sent", ...(res?.providerId !== undefined && { providerId: res.providerId }) } };
+  } catch (error) {
+    return { result: failure(deps, row, channel, error, signal.aborted), error };
+  }
+}
+
+async function deliver(deps: EngineDeps, row: ClaimedDelivery): Promise<Outcome> {
+  const { result, error } = await attempt(deps, row);
+
+  try {
+    await deps.store.recordResult(row.id, result);
+  } catch (err) {
+    // Row stays leased; lease expiry hands it to a later run.
+    deps.logger?.error("recordResult failed; delivery will be retried after its lease", {
+      deliveryId: row.id,
+      error: errorText(err),
+    });
+    return "unrecorded";
+  }
+
+  const info: DeliveryInfo = {
+    notificationId: row.notification.id,
+    deliveryId: row.id,
+    event: row.notification.event,
+    channel: row.channel,
+    ...(row.recipientId !== undefined && { recipientId: row.recipientId }),
+    attempt: row.attempts,
+  };
+  const meta = { deliveryId: row.id, channel: row.channel, attempt: row.attempts };
+
+  if (result.status === "sent") {
+    await runHook(deps, "onSent", () => deps.hooks?.onSent?.(info));
+    return "sent";
+  }
+  const failed = { ...info, error: error ?? result.error };
+  if (result.status === "retry") {
+    const nextAttemptAt = result.nextAttemptAt;
+    deps.logger?.warn("delivery failed, will retry", { ...meta, error: result.error, nextAttemptAt: nextAttemptAt.toISOString() });
+    await runHook(deps, "onFailed", () => deps.hooks?.onFailed?.({ ...failed, nextAttemptAt }));
+    return "retried";
+  }
+  deps.logger?.error("delivery dead", { ...meta, error: result.error });
+  await runHook(deps, "onDead", () => deps.hooks?.onDead?.(failed));
+  return "dead";
+}
+
+function failure(
+  deps: EngineDeps,
+  row: ClaimedDelivery,
+  channel: Channel,
+  err: unknown,
+  timedOut: boolean,
+): DeliveryResult {
+  let retryable = true;
+  let retryAfterMs: number | undefined;
+  let text = errorText(err);
+
+  if (timedOut) {
+    // The provider may or may not have accepted it; at-least-once says retry.
+    text = `send timed out after ${deps.sendTimeoutMs}ms: ${text}`.slice(0, MAX_ERROR);
+  } else {
+    try {
+      const cls = channel.classifyError(err);
+      retryable = cls.retryable;
+      retryAfterMs = cls.retryAfterMs;
+    } catch (clsErr) {
+      deps.logger?.warn("classifyError threw; treating the error as retryable", {
+        channel: row.channel,
+        error: errorText(clsErr),
+      });
+    }
+  }
+
+  if (!retryable || row.attempts >= deps.retry.maxAttempts) return { status: "dead", error: text };
+
+  // ponytail: a 429 still counts as an attempt (claim already incremented it), so a long
+  // rate-limit storm can dead-letter rows. Upgrade: a Store result that refunds the attempt.
+  const delay = retryAfterMs ?? backoffMs(row.attempts, deps.retry, deps.random);
+  return { status: "retry", nextAttemptAt: new Date(deps.now().getTime() + delay), error: text };
+}
+
+async function runHook(deps: EngineDeps, name: keyof Hooks, call: () => unknown): Promise<void> {
+  try {
+    await call();
+  } catch (err) {
+    deps.logger?.error(`${name} hook threw; delivery state is unaffected`, { error: errorText(err) });
+  }
+}
+
+/**
+ * Claim due work in chunks of `concurrency`, send each chunk in parallel, and
+ * stop at `batchSize` deliveries or when `budgetMs` has passed (checked before
+ * each claim, so every claimed row is sent; in-flight sends are bounded by
+ * `sendTimeoutMs`). Never throws for channel failures.
+ */
+export async function processPending(
+  deps: EngineDeps,
+  opts: ProcessOptions & { notificationId?: string } = {},
+): Promise<ProcessSummary> {
+  const batchSize = opts.batchSize ?? PROCESS_DEFAULTS.batchSize;
+  const concurrency = opts.concurrency ?? PROCESS_DEFAULTS.concurrency;
+  const deadline = deps.now().getTime() + (opts.budgetMs ?? PROCESS_DEFAULTS.budgetMs);
+  const summary: ProcessSummary = { claimed: 0, sent: 0, retried: 0, dead: 0 };
+
+  while (summary.claimed < batchSize && deps.now().getTime() < deadline) {
+    const rows = await deps.store.claim({
+      limit: Math.min(concurrency, batchSize - summary.claimed),
+      now: deps.now(),
+      leaseMs: deps.leaseMs,
+      ...(opts.notificationId !== undefined && { notificationId: opts.notificationId }),
+    });
+    if (rows.length === 0) break;
+    summary.claimed += rows.length;
+    deps.logger?.debug("claimed deliveries", { count: rows.length });
+
+    for (const outcome of await Promise.all(rows.map((r) => deliver(deps, r)))) {
+      if (outcome !== "unrecorded") summary[outcome] += 1;
+    }
+  }
+  return summary;
+}

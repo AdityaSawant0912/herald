@@ -118,9 +118,15 @@ export interface Store {
    * `nextAttemptAt <= now`) or whose lease expired. Sets `leaseUntil = now + leaseMs`
    * and status `sending`. Concurrent callers must never receive the same row
    * (Postgres: `FOR UPDATE SKIP LOCKED`). Lease expiry is what makes a killed
-   * worker's rows reappear: delivery is at-least-once.
+   * worker's rows reappear: delivery is at-least-once. `notificationId`, when
+   * given, restricts the claim to that notification's deliveries (inline send).
    */
-  claim(opts: { limit: number; now: Date; leaseMs: number }): Promise<ClaimedDelivery[]>;
+  claim(opts: {
+    limit: number;
+    now: Date;
+    leaseMs: number;
+    notificationId?: string;
+  }): Promise<ClaimedDelivery[]>;
 
   /**
    * Record an attempt outcome: status, attempts, error; clears the lease.

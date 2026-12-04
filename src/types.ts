@@ -24,6 +24,11 @@ export interface Targets<C extends string = string> {
    * the idempotency key. Lets you `cancel({ subject })` and filter `listDeliveries`.
    */
   subject?: string;
+  /**
+   * Send this notification's deliveries before `notify()` resolves. Failures
+   * still never reach the caller: they become retries for `processPending()`.
+   */
+  inline?: boolean;
 }
 
 export type DeliveryStatus =
@@ -88,8 +93,10 @@ export type ResolveAddress = (
 export interface ProcessOptions {
   /** Max deliveries to claim this call. Default 50. */
   batchSize?: number;
-  /** Stop starting new sends after this many ms (fits function timeouts). Default 20_000. */
+  /** Stop claiming new work after this many ms (fits function timeouts). Default 20_000. */
   budgetMs?: number;
+  /** Deliveries claimed and sent in parallel at a time. Default 10. */
+  concurrency?: number;
 }
 
 export interface ProcessSummary {

@@ -7,7 +7,7 @@ description: Queue a notification.
 herald.notify(event, payload, targets): Promise<string>
 ```
 
-Resolves with the notification id once it is durably queued. Nothing is sent yet.
+Resolves with the notification id once it is durably queued. Sending happens in [`processPending()`](/docs/api/process-pending/), or right away with `inline: true`.
 
 ## Arguments
 
@@ -22,6 +22,7 @@ Resolves with the notification id once it is durably queued. Nothing is sent yet
 | `priority` | `"normal" or "critical"` | Default `"normal"`. `critical` bypasses `resolvePreferences`. |
 | `idempotencyKey` | `string` | Optional. Generated when omitted. |
 | `subject` | `string` | Optional tag such as `"lead:42"`. Not part of the key. |
+| `inline` | `boolean` | Optional. Send this notification's deliveries before resolving. Channel failures still don't throw; they become retries. A repeated idempotency key sends nothing. |
 
 ## Errors
 
@@ -32,5 +33,7 @@ Resolves with the notification id once it is durably queued. Nothing is sent yet
 | `channel_not_allowed` | A requested channel, or a raw target's channel, isn't allowed or requested. |
 
 Errors thrown by your `resolvePreferences` or `resolveAddress` pass through unchanged, and nothing is queued.
+
+The payload is stored and templates render from the stored copy, so keep it JSON-serializable.
 
 See [Sending a notification](/docs/concepts/notifying/) for how the steps fit together.

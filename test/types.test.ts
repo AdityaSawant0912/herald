@@ -70,8 +70,8 @@ it("event may only allow registered channels", () => {
     }));
 });
 
-it("processPending and inbox are still not implemented", async () => {
-  await expect(herald.processPending()).rejects.toBeInstanceOf(HeraldError);
+it("inbox is still not implemented", async () => {
+  await expect(herald.inbox.markRead("u", [])).rejects.toBeInstanceOf(HeraldError);
   await expect(herald.inbox.list({ recipientId: "u" })).rejects.toMatchObject({
     code: "not_implemented",
   });

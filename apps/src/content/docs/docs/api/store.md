@@ -7,7 +7,7 @@ description: The persistence interface.
 interface Store {
   // enqueue and processing
   enqueue(n: NewNotification): Promise<{ id: string; created: boolean }>;
-  claim(opts: { limit: number; now: Date; leaseMs: number }): Promise<ClaimedDelivery[]>;
+  claim(opts: { limit: number; now: Date; leaseMs: number; notificationId?: string }): Promise<ClaimedDelivery[]>;
   recordResult(deliveryId: string, result: DeliveryResult): Promise<void>;
 
   // visibility and operations
@@ -43,7 +43,7 @@ type DeliveryResult =
 
 **`enqueue`** saves the notification and one delivery per recipient and channel atomically. It is unique on the idempotency key: a repeat returns the existing id with `created: false`. `subject` is a plain nullable column and is not part of the key.
 
-**`claim`** leases due deliveries (`pending` or `retry` with a `nextAttemptAt` that is `null` or in the past) and rows whose lease expired. It sets status `sending` and the lease, and **increments `attempts`**, so `attempts` is the number of the attempt being made. It must never hand the same row to two callers. See the [delivery model](/docs/concepts/delivery-model/).
+**`claim`** leases due deliveries (`pending` or `retry` with a `nextAttemptAt` that is `null` or in the past) and rows whose lease expired. It sets status `sending` and the lease, and **increments `attempts`**, so `attempts` is the number of the attempt being made. It must never hand the same row to two callers. With `notificationId`, only that notification's deliveries are claimed (used by inline send). See the [delivery model](/docs/concepts/delivery-model/).
 
 **`recordResult`** only applies to a row that is still `sending`. Otherwise it is a silent no-op, so a late worker result can never un-cancel a row. It never changes `attempts`; it records status, error and the next attempt time, and clears the lease.
 

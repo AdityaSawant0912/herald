@@ -1,6 +1,7 @@
 import type { Channel } from "./channel.js";
 import { HeraldError } from "./errors.js";
 import { notify as runNotify } from "./notify.js";
+import { processPending as runProcess, type EngineDeps } from "./process.js";
 import type { AllowedChannel, AnyEventDef, ChannelMap, Conform, PayloadOf } from "./events.js";
 import type { InboxPage, InboxQuery, Store } from "./store.js";
 import type {
@@ -24,6 +25,10 @@ export interface HeraldConfig<Ch extends ChannelMap, Ev extends Record<string, A
   hooks?: Hooks;
   logger?: Logger;
   retry?: Partial<RetryPolicy>;
+  /** Per-send timeout; aborts `ctx.signal`. Default 15_000. */
+  sendTimeoutMs?: number;
+  /** How long a claimed delivery stays leased. Must exceed `sendTimeoutMs`. Default 60_000. */
+  leaseMs?: number;
   /** Clock override for tests. */
   now?: () => Date;
 }
@@ -49,6 +54,9 @@ export const defaultRetry: RetryPolicy = {
   maxMs: 3_600_000,
   jitter: true,
 };
+
+const DEFAULT_SEND_TIMEOUT_MS = 15_000;
+const DEFAULT_LEASE_MS = 60_000;
 
 const fn = (v: unknown): boolean => typeof v === "function";
 
@@ -85,6 +93,12 @@ function validate(config: HeraldConfig<ChannelMap, Record<string, AnyEventDef>>)
       bad(`channel "${name}" must implement send() and classifyError()`);
   }
 
+  const sendTimeoutMs = config.sendTimeoutMs ?? DEFAULT_SEND_TIMEOUT_MS;
+  const leaseMs = config.leaseMs ?? DEFAULT_LEASE_MS;
+  if (!(sendTimeoutMs > 0)) bad("sendTimeoutMs must be a positive number");
+  if (!(leaseMs > sendTimeoutMs))
+    bad(`leaseMs (${leaseMs}) must exceed sendTimeoutMs (${sendTimeoutMs}), or a lease can expire mid-send`);
+
   const names = Object.keys(events ?? {});
   if (names.length === 0) bad("at least one event is required");
 
@@ -104,14 +118,27 @@ function validate(config: HeraldConfig<ChannelMap, Record<string, AnyEventDef>>)
 
 /**
  * Validates config at startup (missing templates, unregistered channels are
- * errors here, not at send time). `notify` queues durably; `processPending` and
- * `inbox` are typed but throw `not_implemented` until later releases.
+ * errors here, not at send time). `notify` queues durably (and sends inline on
+ * request); `processPending` delivers. `inbox` throws `not_implemented` until
+ * a later release.
  */
 export function createHerald<
   const Ch extends ChannelMap,
   Ev extends Record<string, AnyEventDef>,
 >(config: HeraldConfig<Ch, Ev>): Herald<Ev> {
   validate(config as unknown as HeraldConfig<ChannelMap, Record<string, AnyEventDef>>);
+
+  const engine: EngineDeps = {
+    store: config.store,
+    channels: config.channels,
+    events: config.events as Record<string, AnyEventDef>,
+    ...(config.hooks && { hooks: config.hooks }),
+    ...(config.logger && { logger: config.logger }),
+    retry: { ...defaultRetry, ...config.retry },
+    now: config.now ?? (() => new Date()),
+    leaseMs: config.leaseMs ?? DEFAULT_LEASE_MS,
+    sendTimeoutMs: config.sendTimeoutMs ?? DEFAULT_SEND_TIMEOUT_MS,
+  };
 
   const notImplemented = (what: string): never => {
     throw new HeraldError("not_implemented", `${what} is not implemented yet`);
@@ -126,14 +153,16 @@ export function createHerald<
           resolvePreferences: config.resolvePreferences,
           resolveAddress: config.resolveAddress,
           logger: config.logger,
+          sendInline: (notificationId) =>
+            runProcess(engine, { notificationId, batchSize: Number.POSITIVE_INFINITY }),
         },
         event,
         payload,
         targets as Targets,
       );
     },
-    async processPending() {
-      return notImplemented("processPending()");
+    processPending(opts) {
+      return runProcess(engine, opts);
     },
     inbox: {
       async list() {

@@ -26,7 +26,7 @@ runStoreContract({
 ## What the suite pins down
 
 - **enqueue** is atomic and idempotent on the key; `subject` is not part of the key.
-- **claim** leases due rows to exactly one caller, even under parallel calls. A row whose lease expired becomes claimable again, which is what recovers from a crashed worker. It increments `attempts`. `nextAttemptAt` of `null` means due immediately.
+- **claim** leases due rows to exactly one caller, even under parallel calls. A row whose lease expired becomes claimable again, which is what recovers from a crashed worker. It increments `attempts`. `nextAttemptAt` of `null` means due immediately. The optional `notificationId` restricts the claim to one notification (inline send); add it as an extra `WHERE` condition.
 - **recordResult** applies only to a row still `sending`. Otherwise it does nothing, so a late result can't revive a cancelled row.
 - **listDeliveries** is newest first, keyset-paginated on `(createdAt, id)` with no duplicates or gaps, and every filter works alone and combined.
 - **retryDelivery**, **cancel** and **purge** touch only the statuses the contract allows.

@@ -15,4 +15,6 @@ interface SendResult  { providerId?: string }
 interface ErrorClass  { retryable: boolean; retryAfterMs?: number }
 ```
 
-See [Channels](/docs/concepts/channels/) for how errors are classified.
+`ctx.signal` aborts after `sendTimeoutMs`. `ctx.attempt` is 1-based. `ctx.idempotencyKey` is stable across a delivery's retries.
+
+See [Channels](/docs/concepts/channels/) and [Retries and errors](/docs/concepts/retries/) for how errors are classified.
