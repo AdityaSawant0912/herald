@@ -149,6 +149,7 @@ export function memoryStore(options: MemoryStoreOptions = {}): Store {
         d.status = "retry";
         d.nextAttemptAt = new Date(result.nextAttemptAt);
         d.lastError = result.error;
+        if (result.refundAttempt) d.attempts = Math.max(0, d.attempts - 1);
       } else {
         d.status = "dead";
         d.nextAttemptAt = null;

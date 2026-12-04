@@ -13,7 +13,7 @@ Every delivery fails on its own: one channel failing never blocks the others.
 | `send` throws, `retryable: false` | `dead` immediately |
 | `classifyError` itself throws | treated as retryable (logged as a warning) |
 | `send` exceeds `sendTimeoutMs` (even if the adapter ignores `ctx.signal`) | `retry`, without asking `classifyError`: the provider may or may not have it |
-| last attempt (`maxAttempts`) fails | `dead` |
+| last attempt (`maxAttempts`) fails | `dead` (rate-limited attempts don't count, see below) |
 | the template throws | `dead` immediately: the same payload fails every time |
 | the stored event or channel is no longer configured | `dead` |
 
@@ -35,9 +35,11 @@ Defaults: `{ maxAttempts: 5, baseMs: 30_000, maxMs: 3_600_000, jitter: true }`. 
 
 ## Rate limits
 
-When a channel returns `retryAfterMs` (for example from a `429` with `Retry-After`), the delivery waits exactly that long. No jitter, no cap: the provider said when. A value that isn't a finite number of 0 or more is ignored and normal backoff applies.
+When a channel returns `retryAfterMs` (for example from a `429` with `Retry-After`), the delivery waits exactly that long, up to one day. No jitter: the provider said when. A value that isn't a finite number of 0 or more is ignored and normal backoff applies.
 
-A rate-limited attempt still counts toward `maxAttempts`. Each delivery honors its own `Retry-After`; Herald does not pause the whole channel.
+When the channel also says `rateLimited: true` (the [Slack channel](/docs/channels/slack/) does for a 429), the attempt **does not count** toward `maxAttempts`: a burst of rate limits delays deliveries but never dead-letters them. `attempts` and `ctx.attempt` count real failures only. A rate limit without a `retryAfterMs` waits one minute. A channel that is rate-limited forever is retried forever, paced by its `Retry-After`, with the error visible in `lastError`.
+
+Each delivery honors its own `Retry-After`; Herald does not pause the whole channel.
 
 ## Hooks
 

@@ -20,6 +20,11 @@ export interface ErrorClass {
   retryable: boolean;
   /** From e.g. a Slack 429 `Retry-After`. Overrides backoff when present. */
   retryAfterMs?: number;
+  /**
+   * The provider rate-limited the send. The retry does not use up one of the
+   * delivery's `maxAttempts`. Ignored when `retryable` is false.
+   */
+  rateLimited?: boolean;
 }
 
 /**

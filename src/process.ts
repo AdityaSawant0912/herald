@@ -27,6 +27,10 @@ export interface EngineDeps {
 export const PROCESS_DEFAULTS = { batchSize: 50, budgetMs: 20_000, concurrency: 10 } as const;
 
 const MAX_ERROR = 1_000;
+/** Rate-limited with no Retry-After. */
+const RATE_LIMIT_FALLBACK_MS = 60_000;
+/** Longest wait a channel's `retryAfterMs` can ask for; a huge value would make an invalid Date. */
+const MAX_RETRY_AFTER_MS = 86_400_000;
 
 const errorText = (err: unknown): string =>
   (err instanceof Error ? err.message : String(err)).slice(0, MAX_ERROR);
@@ -135,6 +139,7 @@ function failure(
 ): DeliveryResult {
   let retryable = true;
   let retryAfterMs: number | undefined;
+  let rateLimited = false;
   let text = errorText(err);
 
   if (timedOut) {
@@ -147,6 +152,7 @@ function failure(
       // Ignore nonsense (NaN, negative, Infinity) and fall back to backoff.
       if (Number.isFinite(cls.retryAfterMs) && (cls.retryAfterMs as number) >= 0)
         retryAfterMs = cls.retryAfterMs;
+      rateLimited = cls.retryable && cls.rateLimited === true;
     } catch (clsErr) {
       deps.logger?.warn("classifyError threw; treating the error as retryable", {
         channel: row.channel,
@@ -155,13 +161,26 @@ function failure(
     }
   }
 
-  if (!retryable || row.attempts >= deps.retry.maxAttempts) return { status: "dead", error: text };
+  if (!retryable) return { status: "dead", error: text };
 
-  // ponytail: a 429 still counts as an attempt (claim already incremented it), so a long
-  // rate-limit storm can dead-letter rows. Upgrade: a Store result that refunds the attempt.
+  // ponytail: a rate-limited retry gives its attempt back, so a channel that rate-limits
+  // forever retries forever (paced by Retry-After). Upgrade: a separate rate-limit counter.
+  if (!rateLimited && row.attempts >= deps.retry.maxAttempts) return { status: "dead", error: text };
+
+  // A refunded attempt never grows the backoff, so a rate limit without Retry-After waits a
+  // fixed minute instead of hammering at baseMs.
+  const wait =
+    retryAfterMs !== undefined
+      ? Math.min(retryAfterMs, MAX_RETRY_AFTER_MS)
+      : rateLimited
+        ? RATE_LIMIT_FALLBACK_MS
+        : backoffMs(row.attempts, deps.retry, deps.random);
   // At least 1ms, so the row is due strictly after the claim snapshot of the current run.
-  const delay = Math.max(1, retryAfterMs ?? backoffMs(row.attempts, deps.retry, deps.random));
-  return { status: "retry", nextAttemptAt: new Date(deps.now().getTime() + delay), error: text };
+  const delay = Math.max(1, wait);
+  const nextAttemptAt = new Date(deps.now().getTime() + delay);
+  return rateLimited
+    ? { status: "retry", nextAttemptAt, error: text, refundAttempt: true }
+    : { status: "retry", nextAttemptAt, error: text };
 }
 
 async function runHook(deps: EngineDeps, name: keyof Hooks, call: () => unknown): Promise<void> {
