@@ -17,7 +17,7 @@ Last updated: 2026-12-04
 
 ## Decisions made during work
 
-- D1 to D5 approved with defaults 2026-12-04: driver-agnostic `{ query }`, bigint ids + `schema` option, explicit `migrate()` + exported SQL, memory store JSON round-trip, CI on `postgres:14` only.
+- D1 to D5 approved with defaults 2026-12-04: driver-agnostic `{ query }`, bigint ids + `schema` option, explicit `migrate()` + exported SQL, memory store JSON round-trip, CI on `postgres:15` only (14 reached end of life 2026-11-12; changed after review).
 
 ## Blockers
 
@@ -26,3 +26,4 @@ Do not start implementation until PRD 3 is marked `done` (0.4.0 published).
 ## Log
 
 - 2026-12-04: PLAN.md drafted and approved.
+- 2026-12-04: Caveman review folded in: purge CTE snapshot fix, `DO` block migration (extended-protocol drivers), Postgres 15 minimum, claim as two `SKIP LOCKED` CTEs, `undefined` to `null` in JSON round-trip, `recipientId` omitted when `NULL`, FK without cascade, namespaced advisory lock key, lease computed in JS, Neon `Pool` only.
