@@ -59,3 +59,4 @@ Q6 resolved (npmjs.com, `@useherald/core`; needs npm org `@useherald`; trusted p
 - 2026-12-04: 0.7.0 live, docs polish (#26) deployed. PRD 7 done. Slack guide manifest fixed: `users:read.email` needs `users:read` (owner report).
 - 2026-12-04: PR #27 merged (manifest fix, PRD 7 done, PRD 6 live smoke test passed). PRD 8 PLAN.md drafted.
 - 2026-12-04: PRD 8 D1, D2 approved and implemented: postgres.js support (jsonb double-encoding fix, patch), contract suite on postgres.js, existing-app guide, Supabase notes.
+- 2026-12-04: PR #28 merged (PRD 8 D1, D2). Owner approved D3 to D5 as proposed. API walk-through done; `not_implemented` removed (0.8.0). 1.0 waits on CRM staging (D5); docs domain (Q7) open.

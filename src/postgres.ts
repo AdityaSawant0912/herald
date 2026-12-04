@@ -13,7 +13,9 @@ import type { TerminalStatus } from "./types.js";
 
 /**
  * Anything with a pg-style `query`: `pg.Pool`, `pg.Client`, Neon's serverless
- * `Pool`, PGlite. Herald never imports a driver and never opens connections.
+ * `Pool`, PGlite. postgres.js fits through a one-line wrapper:
+ * `{ query: async (text, values) => ({ rows: await sql.unsafe(text, values as never[]) }) }`.
+ * Herald never imports a driver and never opens connections.
  */
 export interface Queryable {
   query(text: string, values?: unknown[]): Promise<{ rows: Record<string, unknown>[] }>;
@@ -39,7 +41,7 @@ function checkSchema(schema: string): string {
 }
 
 /**
- * Schema v1 as plain DDL, for apps that manage migrations themselves (Prisma,
+ * The current schema as plain DDL, for apps that manage migrations themselves (Prisma,
  * Drizzle, SQL files). Idempotent. `store.migrate()` runs the same statements
  * atomically under an advisory lock.
  */
