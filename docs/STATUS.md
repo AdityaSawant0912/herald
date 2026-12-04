@@ -55,3 +55,4 @@ Q6 resolved (npmjs.com, `@useherald/core`; needs npm org `@useherald`; trusted p
 - 2026-12-04: PR #23 (PRD 6) and Version Packages #22 merged; release workflow published 0.6.0 (PRDs 5 + 6) but npm still shows 0.5.0 (staged, awaiting owner approval). PRD 7 PLAN.md drafted.
 - 2026-12-04: PRD 7 approved (defaults). Owner asked to implement it while 0.6.0 (PRDs 5 + 6) awaits npm approval; exception to the PRD order rule recorded here.
 - 2026-12-04: 0.6.0 live on npm (owner approved). PRDs 5 and 6 done. PRD 7 implemented; code review fixes applied.
+- 2026-12-04: PR #24 merged (PRD 7); Version Packages #25 pending (0.7.0). Docs polish at owner request (part of PRD 8 scope, ahead of its plan): Guides section (Slack setup, email setup, Next.js + Vercel deploy with production checklist), sidebar order, docs home.

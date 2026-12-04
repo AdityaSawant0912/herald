@@ -1,6 +1,8 @@
 ---
 title: HeraldError
 description: Errors Herald throws.
+sidebar:
+  order: 8
 ---
 
 ```ts

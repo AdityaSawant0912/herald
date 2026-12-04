@@ -1,6 +1,8 @@
 ---
 title: In-memory store
 description: A complete Store for tests and local development.
+sidebar:
+  order: 2
 ---
 
 ```ts

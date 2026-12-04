@@ -17,6 +17,7 @@ export default defineConfig({
       ],
       sidebar: [
         { label: 'Getting Started', items: [{ autogenerate: { directory: 'docs/getting-started' } }] },
+        { label: 'Guides', items: [{ autogenerate: { directory: 'docs/guides' } }] },
         { label: 'Core Concepts', items: [{ autogenerate: { directory: 'docs/concepts' } }] },
         { label: 'Channels', items: [{ autogenerate: { directory: 'docs/channels' } }] },
         { label: 'Stores', items: [{ autogenerate: { directory: 'docs/stores' } }] },

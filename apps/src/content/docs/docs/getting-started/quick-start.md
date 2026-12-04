@@ -1,6 +1,8 @@
 ---
 title: Quick start
 description: Configure Herald with events, channels and a store.
+sidebar:
+  order: 2
 ---
 
 :::caution
@@ -61,4 +63,6 @@ const slack: Channel<{ text: string }, string> = {
 
 The payload, channel names and template return types are all checked at compile time. The optional `subject` tags what the notification is about, so you can later [cancel](/docs/api/store/) or list everything for `lead:42`. A missing template throws when `createHerald` runs, not when a notification is sent.
 
-Next: [Sending a notification](/docs/concepts/notifying/), [Processing and scheduling](/docs/concepts/processing/), [Events](/docs/concepts/events/), [Channels](/docs/concepts/channels/), [Stores](/docs/concepts/stores/).
+Setting up for real: [Set up Slack](/docs/guides/slack-setup/), [Set up email](/docs/guides/email-setup/), [Deploy on Next.js and Vercel](/docs/guides/nextjs-vercel/).
+
+Concepts: [Sending a notification](/docs/concepts/notifying/), [Processing and scheduling](/docs/concepts/processing/), [Events](/docs/concepts/events/), [Channels](/docs/concepts/channels/), [Stores](/docs/concepts/stores/).

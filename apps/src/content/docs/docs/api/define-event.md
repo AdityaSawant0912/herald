@@ -1,6 +1,8 @@
 ---
 title: defineEvent
 description: Declare an event's payload, allowed channels and templates.
+sidebar:
+  order: 2
 ---
 
 ```ts

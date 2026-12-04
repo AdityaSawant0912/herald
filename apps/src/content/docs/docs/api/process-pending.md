@@ -1,6 +1,8 @@
 ---
 title: processPending
 description: Claim and deliver due notifications.
+sidebar:
+  order: 4
 ---
 
 ```ts

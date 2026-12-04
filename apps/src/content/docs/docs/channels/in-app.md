@@ -1,6 +1,8 @@
 ---
 title: In-app
 description: A notification inbox stored in your own database, for a bell, a badge and a list.
+sidebar:
+  order: 2
 ---
 
 The in-app channel writes notifications to an inbox in your own [store](/docs/concepts/stores/). Your app reads it with [`herald.inbox`](/docs/api/inbox/) to render a bell icon, an unread badge and a list.

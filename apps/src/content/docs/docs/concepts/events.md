@@ -1,6 +1,8 @@
 ---
 title: Events
 description: How events, allowed channels and templates fit together.
+sidebar:
+  order: 1
 ---
 
 An **event** is a named thing that happened in your app (`lead.created`). You define it once with [`defineEvent`](/docs/api/define-event/):

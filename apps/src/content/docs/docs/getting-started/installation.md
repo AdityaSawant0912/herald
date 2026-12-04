@@ -1,6 +1,8 @@
 ---
 title: Installation
 description: Install Herald.
+sidebar:
+  order: 1
 ---
 
 ```sh

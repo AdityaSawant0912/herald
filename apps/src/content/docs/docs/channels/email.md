@@ -1,9 +1,13 @@
 ---
 title: Email
 description: Send transactional email through any provider, SMTP server or local mail catcher.
+sidebar:
+  order: 4
 ---
 
 The email channel sends through a **transport**: one async function you write around whatever you already send mail with. Herald adds retries, rate-limit handling, an idempotency key and per-delivery status. It ships no provider code and has no dependencies.
+
+New to sending email from an app? [Set up email](/docs/guides/email-setup/) covers the provider account, domain verification (SPF, DKIM, DMARC) and local testing with Mailpit.
 
 ## Setup
 

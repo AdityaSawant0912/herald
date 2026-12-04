@@ -2,12 +2,45 @@
 title: Herald Documentation
 description: Storage-agnostic notifications for Node and TypeScript.
 template: splash
+hero:
+  tagline: Send to Slack, email and in-app from one call. Retries, rate limits and delivery state in your own database.
+  actions:
+    - text: Quick start
+      link: /docs/getting-started/quick-start/
+      icon: right-arrow
+    - text: Deploy on Next.js and Vercel
+      link: /docs/guides/nextjs-vercel/
+      variant: minimal
 ---
 
-Herald sends notifications to Slack, email and in-app from one call, retries failures, and records delivery state in your own database.
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-Start with [Installation](/docs/getting-started/installation/) or the [Quick start](/docs/getting-started/quick-start/).
+```ts
+await herald.notify("lead.assigned", { leadId: "42", name: "Ada" }, { to: [{ id: ownerId }] });
+```
 
-:::caution
-Herald is pre-release. These pages are stubs and fill in as each feature lands.
-:::
+Your app calls `notify()`. Herald checks the recipient's preferences, renders a message per channel, sends it, retries what fails, and records every delivery in your database. It runs no server and owns no database.
+
+## Get started
+
+<CardGrid>
+  <LinkCard title="Installation" href="/docs/getting-started/installation/" description="One package, no runtime dependencies." />
+  <LinkCard title="Quick start" href="/docs/getting-started/quick-start/" description="Events, channels and a store in one file." />
+</CardGrid>
+
+## Set up
+
+<CardGrid>
+  <LinkCard title="Set up Slack" href="/docs/guides/slack-setup/" description="Create the app, get a token, find channel and user ids." />
+  <LinkCard title="Set up email" href="/docs/guides/email-setup/" description="Pick a provider, verify your domain, test locally with Mailpit." />
+  <LinkCard title="Deploy on Next.js and Vercel" href="/docs/guides/nextjs-vercel/" description="Postgres, cron delivery, the inbox API and a production checklist." />
+</CardGrid>
+
+## Learn
+
+<CardGrid>
+  <LinkCard title="Core concepts" href="/docs/concepts/events/" description="Events, notifying, processing, retries and the delivery model." />
+  <LinkCard title="Channels" href="/docs/channels/overview/" description="In-app, Slack, email, or your own." />
+  <LinkCard title="Stores" href="/docs/stores/postgres/" description="Postgres, in-memory, or your own adapter." />
+  <LinkCard title="API reference" href="/docs/api/create-herald/" description="Every function and type." />
+</CardGrid>

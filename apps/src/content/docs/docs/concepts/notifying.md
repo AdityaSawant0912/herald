@@ -1,6 +1,8 @@
 ---
 title: Sending a notification
 description: What notify() does with targets, preferences, addresses and idempotency.
+sidebar:
+  order: 2
 ---
 
 `notify(event, payload, targets)` validates the call, works out exactly which deliveries should exist, saves them durably, and returns the notification id. It does not send anything unless you pass `inline: true`. Sending happens when [`processPending()`](/docs/concepts/processing/) runs.

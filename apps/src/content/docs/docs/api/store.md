@@ -1,6 +1,8 @@
 ---
 title: Store
 description: The persistence interface.
+sidebar:
+  order: 7
 ---
 
 ```ts

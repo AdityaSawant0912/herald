@@ -1,6 +1,8 @@
 ---
 title: Writing a store adapter
 description: Implement Store for your database and prove it with the contract suite.
+sidebar:
+  order: 3
 ---
 
 An adapter implements the [`Store`](/docs/api/store/) interface. Herald ships a **contract suite** that checks every method's behavior, so you don't have to guess.
