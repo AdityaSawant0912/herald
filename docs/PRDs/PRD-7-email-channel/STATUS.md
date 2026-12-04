@@ -1,6 +1,6 @@
 # PRD 7 — Status
 
-State: **in progress**
+State: **done**
 Last updated: 2026-12-04
 
 ## Checklist
@@ -12,7 +12,7 @@ Last updated: 2026-12-04
 - [x] 5. Mutation check
 - [x] 6. Docs pages
 - [x] 7. Code review; fix findings
-- [ ] 8. Changeset (added), PR, CI green, release, docs deployed
+- [x] 8. Changeset, PR, CI green, release, docs deployed
 
 ## Decisions made during work
 
@@ -29,5 +29,6 @@ None. 0.6.0 (PRDs 5 and 6) is live.
 
 ## Log
 
+- 2026-12-04: Done. PR #24 merged; released as `0.7.0` (Version Packages #25); docs deployed by Vercel from `main`.
 - 2026-12-04: Implemented; code review done and its 5 code/docs findings fixed. Typecheck, lint, tests, build, docs-build green.
 - 2026-12-04: PLAN.md drafted and approved (defaults). Implementation started.

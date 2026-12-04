@@ -28,6 +28,7 @@ oauth_config:
     bot:
       - chat:write          # post messages
       - chat:write.public   # post in public channels without being invited (optional)
+      - users:read          # required by users:read.email (optional, see step 5)
       - users:read.email    # look up a person's Slack id by email (optional, see step 5)
 settings:
   org_deploy_enabled: false
@@ -35,7 +36,7 @@ settings:
   token_rotation_enabled: false
 ```
 
-Only `chat:write` is required. Drop `chat:write.public` if you'd rather invite the bot to each channel, and `users:read.email` if you store Slack user ids some other way.
+Only `chat:write` is required. Drop `chat:write.public` if you'd rather invite the bot to each channel, and `users:read` + `users:read.email` if you store Slack user ids some other way. Slack rejects `users:read.email` on its own: keep both or neither.
 
 ## 2. Install it and copy the token
 
@@ -79,7 +80,7 @@ async function slackIdFor(email: string): Promise<string | null> {
 }
 ```
 
-This needs the `users:read.email` scope. Then in Herald:
+This needs the `users:read.email` scope (with `users:read`). Then in Herald:
 
 ```ts
 resolveAddress: async (recipient, channel) => {
