@@ -31,7 +31,7 @@ interface Store {
 
 type DeliveryResult =
   | { status: "sent"; providerId?: string }
-  | { status: "retry"; nextAttemptAt: Date; error: string }
+  | { status: "retry"; nextAttemptAt: Date; error: string; refundAttempt?: boolean }
   | { status: "dead"; error: string };
 ```
 
@@ -45,7 +45,7 @@ type DeliveryResult =
 
 **`claim`** leases due deliveries (`pending` or `retry` with a `nextAttemptAt` that is `null` or in the past) and rows whose lease expired. It sets status `sending` and the lease, and **increments `attempts`**, so `attempts` is the number of the attempt being made. It must never hand the same row to two callers. With `notificationId`, only that notification's deliveries are claimed (used by inline send). See the [delivery model](/docs/concepts/delivery-model/).
 
-**`recordResult`** only applies to a row that is still `sending`. Otherwise it is a silent no-op, so a late worker result can never un-cancel a row. It never changes `attempts`; it records status, error and the next attempt time, and clears the lease.
+**`recordResult`** only applies to a row that is still `sending`. Otherwise it is a silent no-op, so a late worker result can never un-cancel a row. It records status, error and the next attempt time, and clears the lease. It leaves `attempts` alone, except for a `retry` with `refundAttempt: true` (a rate-limited send), which decrements it by one, never below 0.
 
 **`listDeliveries`** returns newest first, keyset-paginated on `(createdAt, id)`. Pass `nextCursor` back as `cursor`. Filters: `recipientId`, `event`, `channel`, `status`, `subject`, `since`, `until`, `limit`. Items include the notification's `event` and `subject`.
 

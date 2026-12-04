@@ -254,6 +254,20 @@ export function runStoreContract({ name, create }: StoreContractOptions): void {
         expect(d.lastError).toBe("429");
         expect(d.nextAttemptAt?.getTime()).toBe(at.getTime());
         expect(d.leaseUntil).toBeNull();
+        expect(d.attempts).toBe(1);
+      });
+
+      it("retry with refundAttempt: gives back the claimed attempt", async () => {
+        const { id, deliveryIds } = await enqueue(store);
+        const at = new Date(Date.now() + 60_000);
+        await store.claim({ limit: 1, now: new Date(), leaseMs: 1000 });
+        await store.recordResult(deliveryIds[0]!, { status: "retry", nextAttemptAt: at, error: "429", refundAttempt: true });
+        const d = (await store.getNotification(id))!.deliveries[0]!;
+        expect(d).toMatchObject({ status: "retry", attempts: 0, lastError: "429", leaseUntil: null });
+        expect(d.nextAttemptAt?.getTime()).toBe(at.getTime());
+        // A late refund for a row no longer `sending` changes nothing.
+        await store.recordResult(deliveryIds[0]!, { status: "retry", nextAttemptAt: at, error: "x", refundAttempt: true });
+        expect((await store.getNotification(id))!.deliveries[0]!).toMatchObject({ attempts: 0, lastError: "429" });
       });
 
       it("dead: status dead with the error", async () => {

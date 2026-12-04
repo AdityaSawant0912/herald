@@ -50,7 +50,13 @@ export interface ClaimedDelivery extends DeliveryRecord {
 
 export type DeliveryResult =
   | { status: "sent"; providerId?: string }
-  | { status: "retry"; nextAttemptAt: Date; error: string }
+  | {
+      status: "retry";
+      nextAttemptAt: Date;
+      error: string;
+      /** Rate-limited: give back the attempt `claim` counted (attempts - 1, never below 0). */
+      refundAttempt?: boolean;
+    }
   | { status: "dead"; error: string };
 
 export interface DeliveryQuery {

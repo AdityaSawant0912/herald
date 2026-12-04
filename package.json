@@ -22,6 +22,10 @@
       "types": "./dist/postgres.d.ts",
       "import": "./dist/postgres.js"
     },
+    "./slack": {
+      "types": "./dist/slack.d.ts",
+      "import": "./dist/slack.js"
+    },
     "./testing": {
       "types": "./dist/testing.d.ts",
       "import": "./dist/testing.js"

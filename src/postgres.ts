@@ -294,11 +294,13 @@ $herald$`);
       if (!DIGITS.test(deliveryId)) return;
       const next = result.status === "retry" ? iso(result.nextAttemptAt) : null;
       const error = result.status === "sent" ? null : result.error;
+      const refund = result.status === "retry" && result.refundAttempt === true;
       // Only a row still `sending`: a late result never un-cancels a row.
       await rows(
-        `UPDATE ${D} SET status = $2, next_attempt_at = $3::timestamptz, last_error = $4, lease_until = NULL
+        `UPDATE ${D} SET status = $2, next_attempt_at = $3::timestamptz, last_error = $4, lease_until = NULL,
+           attempts = CASE WHEN $5::boolean THEN GREATEST(attempts - 1, 0) ELSE attempts END
          WHERE id = $1::bigint AND status = 'sending'`,
-        [deliveryId, result.status, next, error],
+        [deliveryId, result.status, next, error, refund],
       );
     },
 

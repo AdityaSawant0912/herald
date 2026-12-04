@@ -4,18 +4,22 @@ description: Configure Herald with events, channels and a store.
 ---
 
 :::caution
-Herald is pre-release. The [in-app channel](/docs/channels/in-app/) and the [Postgres store](/docs/stores/postgres/) are available; Slack and email channels arrive in the next releases. Bring your own `Channel` meanwhile.
+Herald is pre-release. The [in-app](/docs/channels/in-app/) and [Slack](/docs/channels/slack/) channels and the [Postgres store](/docs/stores/postgres/) are available; the email channel arrives in the next release. Bring your own `Channel` meanwhile.
 :::
 
 ```ts
-import { createHerald, defineEvent } from "@useherald/core";
+import { createHerald, defineEvent, inAppChannel } from "@useherald/core";
 import { memoryStore } from "@useherald/core/memory";
+import { slackChannel } from "@useherald/core/slack";
 
-const store = memoryStore();  // or your own Store adapter
+const store = memoryStore();  // or postgresStore(...) in production
 
 const herald = createHerald({
   store,
-  channels: { slack, inapp }, // your Channel adapters
+  channels: {
+    slack: slackChannel({ token: process.env.SLACK_BOT_TOKEN! }),
+    inapp: inAppChannel(store),
+  },
   events: {
     "lead.created": defineEvent<{ leadId: string; name: string }>()({
       channels: ["slack", "inapp"],
@@ -40,7 +44,7 @@ Then deliver what is due. You schedule this: an interval, a cron route, or a que
 await herald.processPending(); // { claimed, sent, retried, dead }
 ```
 
-A channel is any object with `send` and `classifyError`. A console channel for local development:
+No Slack token in local development? A channel is any object with `name`, `send` and `classifyError`, so a console channel stands in:
 
 ```ts
 import type { Channel } from "@useherald/core";

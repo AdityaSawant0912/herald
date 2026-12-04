@@ -4,7 +4,7 @@ Last updated: 2026-12-04
 
 ## Current
 
-PRD 5 (in-app-channel) in progress. PRD 4 done: `@useherald/core@0.5.0` published. PRD 3 done: `@useherald/core@0.4.0` published. PRD 2 done: `@useherald/core@0.3.0` published. PRD 1 done: `@useherald/core@0.1.0` published. PRD 0 done: `@useherald/core@0.0.1` published.
+PRD 5 (in-app-channel) awaiting release (Version Packages PR #22). PRD 6 (slack-channel) in progress at owner request ahead of that release. PRD 4 done: `@useherald/core@0.5.0` published. PRD 3 done: `@useherald/core@0.4.0` published. PRD 2 done: `@useherald/core@0.3.0` published. PRD 1 done: `@useherald/core@0.1.0` published. PRD 0 done: `@useherald/core@0.0.1` published.
 
 ## PRDs
 
@@ -16,7 +16,7 @@ PRD 5 (in-app-channel) in progress. PRD 4 done: `@useherald/core@0.5.0` publishe
 | 3 | processing-engine | done |
 | 4 | postgres-store | done |
 | 5 | in-app-channel | in progress |
-| 6 | slack-channel | not started |
+| 6 | slack-channel | in progress |
 | 7 | email-channel | not started |
 | 8 | crm-integration-and-docs | not started |
 
@@ -50,3 +50,5 @@ Q6 resolved (npmjs.com, `@useherald/core`; needs npm org `@useherald`; trusted p
 - 2026-12-04: 0.4.0 live (owner approved the staged publish). PRD 3 done.
 - 2026-12-04: PRD 4 done, 0.5.0 published. PRD 5 PLAN.md drafted.
 - 2026-12-04: PRD 5 design approved (defaults). Implementation started.
+- 2026-12-04: PR #21 merged (PRD 5); Version Packages PR #22 pending (0.6.0). PRD 6 PLAN.md drafted.
+- 2026-12-04: PRD 6 approved (defaults, Q4 later). Owner asked to start implementation before the PRD 5 release; exception to the PRD order rule recorded here.

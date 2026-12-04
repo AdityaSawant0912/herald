@@ -9,7 +9,7 @@ A **channel** delivers one kind of message: Slack, email, in-app. It implements 
 interface Channel<TMessage, TAddress> {
   name: string;
   send(message: TMessage, to: TAddress, ctx: SendContext): Promise<SendResult>;
-  classifyError(err: unknown): { retryable: boolean; retryAfterMs?: number };
+  classifyError(err: unknown): { retryable: boolean; retryAfterMs?: number; rateLimited?: boolean };
 }
 ```
 
@@ -17,7 +17,7 @@ interface Channel<TMessage, TAddress> {
 
 If `send` throws, Herald calls `classifyError` on the error:
 
-- `retryable: true` schedules a retry with backoff. A `retryAfterMs` (say, from a Slack 429 `Retry-After`) overrides the backoff.
+- `retryable: true` schedules a retry with backoff. A `retryAfterMs` (say, from a Slack 429 `Retry-After`) overrides the backoff. `rateLimited: true` keeps the retry from counting toward `maxAttempts`.
 - `retryable: false` marks the delivery `dead` immediately.
 
 Full table in [Retries and errors](/docs/concepts/retries/).

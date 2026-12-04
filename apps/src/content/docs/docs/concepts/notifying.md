@@ -31,7 +31,7 @@ const id = await herald.notify(
 To send to a destination that isn't a recipient, such as a Slack channel, pass a raw target instead of a recipient:
 
 ```ts
-{ to: [{ channel: "slack", address: "#sales-alerts" }], channels: ["slack"] }
+{ to: [{ channel: "slack", address: "C0123SALES" }], channels: ["slack"] }
 ```
 
 Raw targets skip preferences and address resolution. Their channel must be one of the channels the call is sending on, otherwise you get a `channel_not_allowed` error.

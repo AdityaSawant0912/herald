@@ -8,8 +8,8 @@ A channel delivers one kind of message. Every channel implements the same [`Chan
 | Channel | Import | Status |
 |---|---|---|
 | [In-app](/docs/channels/in-app/) | `inAppChannel` from `@useherald/core` | available |
-| Slack | `@useherald/core/slack` | next release |
-| Email | `@useherald/core/email` | planned |
+| [Slack](/docs/channels/slack/) | `slackChannel` from `@useherald/core/slack` | available |
+| Email | `@useherald/core/email` | next release |
 
 ## Plugging channels in
 
@@ -18,7 +18,7 @@ Register channels under the names your events use:
 ```ts
 const herald = createHerald({
   store,
-  channels: { inapp: inAppChannel(store), slack: mySlackChannel },
+  channels: { inapp: inAppChannel(store), slack: slackChannel({ token: process.env.SLACK_BOT_TOKEN! }) },
   events: { /* each event lists the channel names it may use */ },
 });
 ```
