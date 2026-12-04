@@ -10,7 +10,7 @@ Last updated: 2026-12-04
 - [x] 3. Schema SQL v1, `migrate()`, `postgresSchemaSql`
 - [x] 4. The 13 Store methods
 - [x] 5. `postgres.test.ts`, docker-compose, CI service, `CI=true` guard
-- [ ] 6. Postgres-only cases, e2e, mutation check (PGlite done; real-Postgres cases first run in CI)
+- [x] 6. Postgres-only cases, e2e, mutation check (real Postgres: all pass in CI; `SKIP LOCKED` mutation not run, see decisions)
 - [x] 7. Entry, exports, build check (no `pg` import in `src/`)
 - [x] 8. Docs pages
 - [ ] 9. Changeset, PR, CI green, release, docs deployed
@@ -33,10 +33,11 @@ Last updated: 2026-12-04
 
 ## Blockers
 
-None. Real-Postgres verification happens in CI (no local Docker).
+None. PRD 3 `done` waits on owner approving staged 0.4.0 on npm. None.
 
 ## Log
 
 - 2026-12-04: PLAN.md drafted and approved.
 - 2026-12-04: Caveman review folded in: purge CTE snapshot fix, `DO` block migration (extended-protocol drivers), Postgres 15 minimum, claim as two `SKIP LOCKED` CTEs, `undefined` to `null` in JSON round-trip, `recipientId` omitted when `NULL`, FK without cascade, namespaced advisory lock key, lease computed in JS, Neon `Pool` only.
+- 2026-12-04: PR #19: CI green on `postgres:15`, 175 tests, 0 skipped (real-Postgres contract, parallel claims, duplicate-key race, parallel migrate).
 - 2026-12-04: Implementation done locally; 132 tests pass (PGlite), typecheck, lint, build, docs-build green.
