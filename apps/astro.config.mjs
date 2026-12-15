@@ -12,6 +12,7 @@ export default defineConfig({
       // Pages live under src/content/docs/docs/ so Starlight serves them at /docs/*,
       // leaving src/pages/index.astro as the real "/".
       customCss: ['./src/styles/starlight.css'],
+      components: { Head: './src/components/Head.astro' },
       social: [
         { icon: 'github', label: 'GitHub', href: 'https://github.com/AdityaSawant0912/herald' },
       ],
