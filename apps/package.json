@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "version": "0.0.1",
-  "engines": { "node": ">=22.12.0" },
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
@@ -13,8 +15,11 @@
   "dependencies": {
     "@astrojs/starlight": "^0.41.10",
     "@tailwindcss/vite": "^4.3.3",
+    "@usevantage/tracker": "^5.1.0",
     "astro": "^7.2.9",
     "tailwindcss": "^4.3.3"
   },
-  "allowScripts": { "esbuild": true }
+  "allowScripts": {
+    "esbuild": true
+  }
 }
