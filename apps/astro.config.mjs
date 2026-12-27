@@ -9,6 +9,12 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'Herald',
+      head: [
+        { tag: 'meta', attrs: { property: 'og:image', content: 'https://herald.adityasawant.dev/og.png' } },
+        { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
+        { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
+        { tag: 'meta', attrs: { property: 'og:image:alt', content: 'Herald' } },
+      ],
       // Pages live under src/content/docs/docs/ so Starlight serves them at /docs/*,
       // leaving src/pages/index.astro as the real "/".
       customCss: ['./src/styles/starlight.css'],
